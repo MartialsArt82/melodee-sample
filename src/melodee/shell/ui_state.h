@@ -36,6 +36,7 @@ enum class PageId : uint8_t { Stage, Keys, Sounds, Edit, Roll, Motion, Patterns,
                             AutoSample,                        // the AUTO SAMPLE sheet: Resample (Shift + Pad 11) on a plug-in track
                             Stems,                             // the STEMS sheet: Shift + B3 on a kit pad's TRIM (shell/stems_jobs.cpp)
                             Mixer,                             // the mixer (docs/MIXER_PLAN.md): Pad FX + Knob FX
+                            VoiceMidi,
                             Count };
 
 // Takeover (shell/takeover.h): a pot or the fader drives its value once it has
@@ -90,6 +91,10 @@ struct BrowseTrim {
 constexpr int32_t flatten_tail_max = 20;
 
 struct UiState {
+    struct VoiceMidiState {
+        std::array<int, 9> values {{3, 4, 0, 0, 0, 0, 0, -48, 60}};
+        int row = 0, phase = 0, progress = 0, note = -1, level = 0;
+    } voice;
     PageId page = PageId::Stage;
     // Back (Shift + Push): the pages opened before this one, oldest first.
     // Opening a page already in it goes back to it; turning through a

@@ -95,7 +95,7 @@ inline unsigned menu_tile_turn(const UiState& ui, unsigned tile, int delta) {
 enum class MenuJob : uint8_t {
     None, SequenceCapture, SequenceName, SequenceFollowAll, SequenceLaunch, SequenceClear,
     PatternDouble, PatternHalf, PatternClear, TrackMove, TrackCopy, TrackClear, Looper, Freeze, ModAdd, Chords, ChordFile, Stems,
-    TrackName, TrackColour, SequenceColour, Flatten,
+    TrackName, TrackColour, SequenceColour, Flatten, VoiceMidi,
 };
 struct MenuItem {
     MenuJob job = MenuJob::None;
@@ -176,6 +176,8 @@ inline unsigned menu_here(const Project& project, const UiState& ui, std::array<
         break;
     default: break;
     }
+    if (track.engine == EngineKind::Plugin && (ui.page == PageId::Stage || ui.page == PageId::Roll || ui.page == PageId::Edit))
+        add(J::VoiceMidi, "VOICE MIDI", "MIC TO PATTERN");
     return n;
 }
 

@@ -122,7 +122,11 @@ build/obj/juce_audio_processors_headless.o build/obj/juce_audio_processors_headl
 build/plugin-support.pack: tools/plugin_support/build.py tools/plugin_support/make_stubs.py tools/plugin_support/Dockerfile \
         src/melodee/plugin/bridge32/vst2_bridge32.cpp src/melodee/plugin/vst2_abi.h src/melodee/plugin/vst2_bridge_protocol.h \
         src/melodee/plugin/screen_ids.h sdk/sample-plugin-sdk/include/sample_screen.h sdk/sample-plugin-sdk/host/include/sample_host/screen.h
+ifeq ($(VERBAL_HOST_TEST),1)
+	python3 -c 'import struct; open("$@", "wb").write(b"MPS1" + struct.pack("<I", 0))'
+else
 	python3 tools/plugin_support/build.py build/plugin-support $@
+endif
 build/obj/plugin_support_pack.o: src/melodee/plugin/bridge32/support_pack.S build/plugin-support.pack
 	@mkdir -p build/obj
 	$(CC) -c $< -o $@
@@ -135,3 +139,14 @@ STEMS := build/stems/melodee-stems
 stems: $(STEMS)
 $(STEMS): tools/stems/build.py tools/stems/stems_engine.c tools/stems/convert_model.py
 	python3 tools/stems/build.py build/stems
+
+# Verbal MIDI instrument, MIT; independently identified from the microphone effect.
+all: build/verbal/VerbalInstrument.so
+build/verbal/engine.o: vendor/verbal/src/engine.c
+	@mkdir -p build/verbal
+	$(CC) -std=c11 -O2 -fPIC -fvisibility=hidden -DVOICESYNTH_PLAYER=1 -Wno-unused-function -Ivendor/verbal/src -c $< -o $@
+build/verbal/platform.o: vendor/verbal/src/platform.c
+	@mkdir -p build/verbal
+	$(CC) -std=c11 -O2 -fPIC -fvisibility=hidden -Ivendor/verbal/src -c $< -o $@
+build/verbal/VerbalInstrument.so: vendor/verbal/src/plugin.cpp build/verbal/engine.o build/verbal/platform.o $(wildcard vendor/verbal/src/*.h) vendor/verbal/vendor/sample-sdk/sample_screen.h
+	$(CXX) -std=c++17 -O2 -fPIC -fvisibility=hidden -DVERBAL_INSTRUMENT=1 -Ivendor/verbal/src -Ivendor/verbal/vendor/sample-sdk -shared vendor/verbal/src/plugin.cpp build/verbal/engine.o build/verbal/platform.o -lm -Wl,--version-script=vendor/verbal/src/exports.map -o $@

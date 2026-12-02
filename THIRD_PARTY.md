@@ -138,3 +138,10 @@ each `OFL.txt`. Melodee Pixel is Melodee's own (`src/melodee/ui/fonts/`,
 Melodee's sound engines, sequencer and effects are written for this
 project. They follow what Melodee's engines do, but no Melodee firmware or
 DSP source is compiled into the app, and its factory sounds are new.
+
+
+## Verbal integration fork
+
+The two reserved upstream boot images have been replaced with original MIT-licensed Verbal artwork by Paul Weigl using tools/verbal_boot_art.py and the upstream tools/boot_art.py writer. No upstream reserved boot artwork is included in the rebuilt app. Other original notices remain unchanged.
+
+The vendored Verbal instrument is MIT, Paul Weigl, from MartialsArt82/verbal-sample commit 20f9a1a. Its Sample Plugin SDK screen/ABI drawing helpers are MIT, Kerem Kilic (Ellic Studio). Licences are under vendor/verbal/. The host-native voice analysis/worker is MIT; shell/page integration follows this application's AGPL licence.

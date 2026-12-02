@@ -876,6 +876,21 @@ void describe_card(const Snapshot& s, const Binding& b, ui::KnobCard& c) {
         if (source_in_use(s, source)) c.unit = "IN USE";
         break;
     }
+    case Kind::VoiceMidi: {
+        static const char* labels[] = {"QUANTIZE", "BARS", "WRITE", "ROOT", "SCALE", "CHORD", "GAIN", "GATE", "CLEANUP"};
+        static const char* grids[] = {"OFF", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/32T", "1/64", "1/64T"};
+        static const char* roots[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+        static const char* scales[] = {"CHROMATIC", "MAJOR", "MINOR"};
+        static const char* chords[] = {"MONO", "MAJOR", "MINOR", "FIFTH", "OCTAVE", "MAJ7", "MIN7"};
+        int id = b.id; c.label = labels[id];
+        if (id == 0) c.value = grids[b.value];
+        else if (id == 2) c.value = b.value ? "REPLACE" : "ADD";
+        else if (id == 3) c.value = roots[b.value];
+        else if (id == 4) c.value = scales[b.value];
+        else if (id == 5) c.value = chords[b.value];
+        else { c.value = juce::String(b.value); if (id == 6 || id == 7) c.unit = "dB"; if (id == 8) c.unit = "ms"; }
+        break;
+    }
     case Kind::AudioMonitorMode: c.label = "MONITOR"; c.value = track_monitor_name(TrackMonitor(b.value)); break;
     case Kind::KnobParam: {
         if (unsigned(b.id) == knob_morph) { // the fader on Knob FX (knob fx C): the way from A to B

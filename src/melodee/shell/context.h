@@ -35,6 +35,7 @@
 // the UI state, and send the matching Commands to the audio thread. Each
 // method keeps the model and the audio mirror in step.
 namespace melodee {
+namespace voice { class Recorder; }
 
 class EngineHost;
 class PluginRack;
@@ -100,6 +101,19 @@ public:
 
     void send(const Command& command);
     // Pages
+    void voice_open();
+    void voice_record();
+    void voice_tick();
+    void voice_close();
+    std::shared_ptr<voice::Recorder> voice_recorder;
+    InputConfig voice_input;
+    Pattern voice_before;
+    std::vector<int> voice_live;
+    std::string voice_epoch;
+    int voice_target = -1, voice_pattern = -1, voice_held = -1;
+    unsigned voice_opened = 0, voice_plugin = 0, voice_tempo = 1200, voice_length = 0;
+    EngineKind voice_kind = EngineKind::None;
+    bool voice_waiting = false, voice_saw_play = false;
     void open(PageId page);
     void back();
     void select_track(unsigned track);

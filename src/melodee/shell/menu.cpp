@@ -106,6 +106,7 @@ void run(Context& c, MenuJob job) {
     }
     case J::Looper: c.open(PageId::Looper); break;
     case J::Freeze: c.open_print_sheet(); break;
+    case J::VoiceMidi: c.voice_open(); break;
     case J::Stems: c.open_stems_sheet(); break;
     case J::Flatten: c.flatten_pad(); break;
     case J::ModAdd: mod_add(c); break;

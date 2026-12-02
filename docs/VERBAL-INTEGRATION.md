@@ -1,3 +1,7 @@
+# Implemented host integration
+
+The native application feature is now implemented on this branch. See [the user guide](VERBAL-USER-GUIDE.md). It uses the existing Recall-ring and Context pattern-edit APIs, so core/base/SDK pins are unchanged. The earlier plan below is retained as design context; a general-purpose plugin sequencer API and direct audio input to arbitrary instrument plugins are not introduced. Instead, the host converts its mic stream to live MIDI and writes the post-analysed take into the selected instrument pattern.
+
 # Verbal integration — development baseline
 
 This is a development fork of **Melodee by Kerem Kiliç (Ellic Studio)**. Original copyright, SPDX and licence notices remain in place. Verbal Sample is developed separately in [MartialsArt82/verbal-sample](https://github.com/MartialsArt82/verbal-sample).
@@ -10,7 +14,7 @@ This is a development fork of **Melodee by Kerem Kiliç (Ellic Studio)**. Origin
 - Shared engine/model core: `b1dd7d6633162a84dfbcac0ff815bb4f646f1b64`.
 - Sample Plugin SDK: `c3244406f3ab97632895523c312f21d67c8daa23`.
 
-Only fork documentation and submodule URLs have changed. The submodule commits, application behavior, audio engine and plugin contracts are unchanged. **No new microphone routing, MIDI recording or offline analysis is implemented in this baseline.** It is not a custom firmware download.
+At the initial baseline only fork documentation and submodule URLs had changed. The submodule commits, application behavior, audio engine and plugin contracts are unchanged. **No new microphone routing, MIDI recording or offline analysis is implemented in this baseline.** It is not a custom firmware download.
 
 The submodule URLs explicitly name the original repositories. Relative `../...` URLs would otherwise resolve to missing repositories under the fork owner's account when cloning recursively.
 

@@ -1312,6 +1312,14 @@ std::array<Binding, 3> base_bindings(const Project& project, const UiState& ui, 
         }
         }
     }
+    case PageId::VoiceMidi: {
+        if (ui.voice.phase) return {};
+        static constexpr int mins[] = {0, 1, 0, 0, 0, 0, -12, -70, 20};
+        static constexpr int maxs[] = {8, 16, 1, 11, 2, 6, 24, -20, 150};
+        std::array<Binding, 3> out {};
+        for (int k = 0; k < 3; ++k) { int id = (ui.voice.row % 3) * 3 + k; out[k] = Binding {Kind::VoiceMidi, int16_t(id), mins[id], maxs[id], ui.voice.values[id]}; }
+        return out;
+    }
     case PageId::Stems: return {}; // the STEMS sheet: no cards
     case PageId::Print: { // freeze plan F2c: K1 TAP, K2 TAIL; K3 empty (no Song lane print yet); still while printing
         const auto& sheet = ui.print_sheet;

@@ -2134,6 +2134,8 @@ const Preview previews[] {
          s.ui.turning = 0; s.ui.turned_at = s.now;
      }},
     // The STEMS sheet (Shift + B3 on a kit pad's TRIM): before SEPARATE, and the job two thirds done.
+    {"voicemidi", [](Shell&, Snapshot& s) { s.ui.page=PageId::VoiceMidi;s.ui.track=0;s.project.tracks[0].engine=EngineKind::Plugin;s.ui.voice.note=57;s.ui.voice.level=55; }},
+    {"voicemidianalysis", [](Shell&, Snapshot& s) { s.ui.page=PageId::VoiceMidi;s.ui.track=0;s.project.tracks[0].engine=EngineKind::Plugin;s.ui.voice.phase=2;s.ui.voice.progress=64; }},
     {"stems", [](Shell&, Snapshot& s) { stems_scene(s); }},
     {"stemsrun", [](Shell&, Snapshot& s) {
          stems_scene(s);
@@ -4139,7 +4141,9 @@ int companion_render(const char* path, const std::string& out, const char* folde
 }
 } // namespace
 
+int verbal_host_test();
 std::optional<int> run_tool(int argc, char** argv) {
+    if (argc == 2 && !std::strcmp(argv[1], "--verbal-host-test")) return verbal_host_test();
     // A companion screen's process (sdk/sample-plugin-sdk, sample_host/companion_host.h), started by Melodee itself:
     // first, before anything else. It also loads screens built against Melodee's earlier header (plugin/screen_ids.h).
     if (argc == 2 && (!std::strcmp(argv[1], sample_host::companion_helper_arg) || !std::strcmp(argv[1], "--melodee-companion-helper"))) {
