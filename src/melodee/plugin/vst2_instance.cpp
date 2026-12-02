@@ -241,7 +241,7 @@ intptr_t Vst2Instance::hostCallback (vst2::Effect* effect, int32_t opcode, int32
             if (sample_host::vst2_host_can_do (asked, true) == 1)
                 return 1;
             for (const char* yes : { "sendVstEvents", "sendVstMidiEvent", "sendVstTimeInfo", "receiveVstEvents", "receiveVstMidiEvent",
-                                     legacy_screen::vst2_can_do, legacy_screen::vst2_keys_can_do })
+                                     legacy_screen::vst2_can_do, legacy_screen::vst2_keys_can_do, "verbal.native-ui/1" })
                 if (asked != nullptr && std::strcmp (asked, yes) == 0)
                     return 1;
             return 0;

@@ -877,7 +877,7 @@ void describe_card(const Snapshot& s, const Binding& b, ui::KnobCard& c) {
         break;
     }
     case Kind::VoiceMidi: {
-        static const char* labels[] = {"QUANTIZE", "BARS", "WRITE", "ROOT", "SCALE", "CHORD", "GAIN", "GATE", "CLEANUP"};
+        static const char* labels[] = {"QUANTIZE", "BARS", "WRITE", "ROOT", "SCALE", "CHORD", "INPUT GAIN", "GATE", "CLEANUP", "SYNTH/VOICE", "VOICE LEVEL", "SYNTH LEVEL"};
         static const char* grids[] = {"OFF", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/32T", "1/64", "1/64T"};
         static const char* roots[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
         static const char* scales[] = {"CHROMATIC", "MAJOR", "MINOR"};
@@ -888,6 +888,8 @@ void describe_card(const Snapshot& s, const Binding& b, ui::KnobCard& c) {
         else if (id == 3) c.value = roots[b.value];
         else if (id == 4) c.value = scales[b.value];
         else if (id == 5) c.value = chords[b.value];
+        else if (id == 9) c.value = b.value == 0 ? "SYNTH" : b.value == 100 ? "VOICE" : juce::String(b.value) + "% VOICE";
+        else if (id >= 10) { c.value = b.value == 0 ? "OFF" : juce::String(b.value) + "%"; }
         else { c.value = juce::String(b.value); if (id == 6 || id == 7) c.unit = "dB"; if (id == 8) c.unit = "ms"; }
         break;
     }

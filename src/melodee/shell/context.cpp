@@ -715,7 +715,7 @@ bool Context::show_drawn(Binding& b) {
 void Context::apply(const Binding& b, int value) {
     using Kind = Binding::Kind;
     value = std::clamp(value, b.min, b.max);
-    if (b.kind == Kind::VoiceMidi) { if (!ui.voice.phase) ui.voice.values[unsigned(b.id) % 9] = value; return; }
+    if (b.kind == Kind::VoiceMidi) { if (!ui.voice.phase || (ui.voice.phase == 1 && b.id >= 9)) ui.voice.values[unsigned(b.id) % 12] = value; return; }
     if (motion_point_take(*this, b, value)) return; // drawing on Motion: the point under the cursor (shell/motion_points.h)
     if (b.kind == Kind::MotionLane) { // Motion's card: the lane's own card turns (a kit pad's lane: that pad selected first)
         auto& t = track();

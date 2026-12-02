@@ -1,60 +1,126 @@
-# Melodee Verbal integration — v0.11.0-verbal.1
+# Verbal for Melodee — illustrated guide
 
-An experimental development fork of **Melodee by Kerem Kiliç (Ellic Studio)**, with Verbal by Paul Weigl. The native Voice MIDI page captures microphone audio, monitors a selected plugin instrument, analyses the take after Stop and writes cleaned/quantized note events directly into that track's pattern. The piano roll opens automatically. There is no MIDI file import or another recording pass.
+**v0.11.0-verbal.2**, based on **Melodee 0.11.0 by Kerem Kiliç (Ellic Studio)**, with Verbal Instrument 0.2.1 by Paul Weigl. MPC Sample only. The integrated host captures the microphone, monitors the synth, analyses the take after Stop and inserts MIDI notes directly into the selected Melodee pattern. Its Grid opens automatically.
 
-## Install on a separate card or keep your working autorun backup
+## Install and start
 
-This package targets MPC Sample with the same base firmware builds as Melodee 0.11.0: 1.3.0.12, 1.4.0.7 or 1.4.0.8. The new hardware workflow still needs a device test. Your current Melodee installation is not changed by building or downloading it.
+Power down and back up your working card/autorun, or use a spare card. Replace the backed-up autorun and Verbal Instrument folders with the complete matching release package at the card root; keep your projects. Both the Melodee binary and Verbal .so must be updated. It supplies `autorun/`, the root `autorun.sh`, and `Melodee/Plugins/Verbal Instrument/VerbalInstrument.so` with its native parameter-page sidecar. Retain the usual Developer Mode setting on firmware 1.4. No SSH or root commands are needed. This is a manual SD package, not an update signed for the original automatic updater. Supported base firmware remains 1.3.0.12, 1.4.0.7 and 1.4.0.8. For SampleBoot, retain its existing mod-entry procedure.
 
-1. Shut down the MPC Sample. Back up the card, especially `autorun` and your projects. A second card makes returning to your working version easiest.
-2. Extract **Melodee-Verbal-v0.11.0-verbal.1-MPC-Sample.zip** onto the card's root. The root must contain `autorun/`, `autorun.sh` and `Melodee/Plugins/Verbal Instrument/VerbalInstrument.so`.
-3. For an existing plain Melodee SD setup, move the old `autorun` folder aside before copying the extracted one, while keeping your `Melodee/Projects` and other data. Do not mix application binaries from different packages. For SampleBoot/multiple mods, use its existing procedure for the `autorun/mods` entry instead of replacing its boot launcher.
-4. On firmware 1.4 keep **Developer Mode** enabled as for ordinary Melodee. No SSH, root commands or stock-app injection are required.
-5. Boot the card and check About: **v0.11.0-verbal.1**. This fork has an original VERBAL boot screen. Original Melodee attribution remains in About and the documentation.
+Connect headphones before starting. Check About for **v0.11.0-verbal.2**. Select an empty track, turn to **Voice2MIDI**, immediately after Audio, and push. The bundled Verbal instrument loads automatically and the recording page opens. Internally this remains a compatible Plugin track; it does not add a new project-file engine type.
 
-**Manual SD installation only:** this is not an update signed by the Melodee author. Do not feed this ZIP to the original app's automatic update dialog/web updater. The ZIP uses the published Melodee 0.11.0 runtime scripts, stem tools and licences unchanged; the app binary and boot art are rebuilt for this fork. The package checksum and SD runtime checksums are generated for these actual files.
+![Voice2MIDI in track selection](images/verbal/new-track.png)
 
-## Create the synth track
+## Controls and navigation
 
-1. Connect headphones. They must remain connected while the microphone page is active (line out also counts as a connected output; avoid speakers feeding the mic).
-2. Select an empty track with **PAD BANK + pad**, then **SAMPLE** if necessary.
-3. Select **Plugin**, push, and load `Melodee/Plugins/Verbal Instrument/VerbalInstrument.so`.
-4. Play a pad to check sound. The instrument has four pages: Oscillator 1, Oscillator 2, Tone/Detune/Glide and Envelope. Encoder browse/push selects a page; K1–K3 edit it. Oscillator 2 Blend starts at zero.
-5. Stop transport and leave normal SEQ RECORD off. For a first take use an empty pattern and the internal clock. A compatible instrument such as an installed Melodee synth can also be the selected target; Voice MIDI is host-side, not restricted to the Verbal synth.
+- **VOICE2MIDI page:** turn the main encoder or press B2 NEXT PAGE to select RECORD, PITCH, INPUT or MIXER. K1–K3 edit that row. B3 RECORD starts; B3 STOP or physical STOP ends the take. Encoder push also starts/stops.
+- **B1 SYNTH:** open the native synth controls. The microphone session remains live while editing Stage. Turn the encoder or use −/+ for the synth pages; K1–K3 edit immediately, without a separate page-confirm screen. B1 SYNTH also advances the synth pages.
+- **B2 VOICE MIDI on the synth:** return to recording. SHIFT+B2 retains access to Melodee's ARP page. B3 FX opens the ordinary track effects; SHIFT+B1 is the ordinary instrument picker.
+- Hold the encoder for MENU, select HERE: **VOICE MIDI is the first entry** on instrument Stage, Edit and Roll. This also opens recording for another compatible plugin instrument.
+- The thin gauges and any takeover indicators belong to Melodee's normal physical-knob pickup. The old additional outside dots are removed. A physical pot may need to cross the saved value before changing it.
+- The keyboard spans **C0–B7: eight octaves / 96 notes**. Only actual sounding/generated registers are highlighted, including chord notes. Notes outside that range still exist; the keyboard is a display, not an input control.
 
-## Sing into the Grid
+![Recording](images/verbal/record.png)
 
-1. On the instrument's Stage **hold the main encoder** to open MENU.
-2. Select **HERE** (B2), then turn to **VOICE MIDI** and push.
-3. The host chooses the internal mic, suppresses the raw-input monitor and plays detected notes through the selected synth. There is no effect insert or manual mic routing on a MIDI helper track.
-4. **B2** cycles three control rows; K1–K3 edit the displayed row:
+## RECORD — K1, K2, K3
 
-| Row | K1 | K2 | K3 |
-|---|---|---|---|
-| TIMING | Quantize: Off, 1/8, 1/8T, 1/16, 1/16T, 1/32, 1/32T, 1/64, 1/64T | Bars, 1–16 | ADD or REPLACE |
-| PITCH | Root C–B | Chromatic / Major / Minor | Mono / Major / Minor / Fifth / Octave / Maj7 / Min7 |
-| INPUT | Analysis gain −12…+24 dB | Gate −70…−20 dB | Cleanup minimum duration 20…150 ms |
+| Field | Range | Meaning |
+|---|---|---|
+| QUANTIZE | Off, 1/8, 1/8T, 1/16, 1/16T, 1/32, 1/32T, 1/64, 1/64T | Snap analysed starts and ends to this timing grid. T means triplets. Off keeps estimated source timing, rounded to project ticks. This is not a live detector-latency setting. |
+| BARS | 1–16, maximum 120 seconds | Capture length from the pattern top. Recording stops automatically at the limit; STOP can finish early. The configured span defines the target pattern length and the REPLACE region. |
+| WRITE | ADD / REPLACE | ADD keeps existing notes and adds this take. REPLACE removes notes starting in the configured span before inserting the result. Both are one undoable edit. |
 
-Start with **1/16, 4 bars, ADD**, Chromatic/Mono, gain 0 dB, gate −48 dB and cleanup 60 ms. B2 cycles rows; the encoder also selects rows. The selected track and pattern are the destination; choose a different target before opening Voice MIDI.
+Use a new empty pattern, internal tempo, 1/16, four bars and ADD for a first test. Starts immediately: no count-in. Sing two sustained notes, stop, wait for analysis, then play the Grid. SHIFT+− undoes the insertion; redo restores it. Save the project normally.
 
-5. Press **B3 RECORD** (or push the encoder). The host starts playback from the top and captures the configured number of bars. Sing while **SING NOW** is shown. This first build starts immediately, without a count-in.
-6. Press **B3 STOP** or the physical **STOP** to end early; otherwise it stops after the chosen length. The progress bar shows **CLEANING + QUANTIZING**.
-7. On success the target's **Roll/Grid** opens with the new notes. Press Play to hear them through the same instrument. Edit pitch, timing and lengths as usual.
-8. **SHIFT + −** undoes the whole note insertion; redo restores it. Save the project normally to keep the notes and synth state.
+## PITCH — K1, K2, K3
 
-**ADD** preserves existing notes. **REPLACE** replaces notes starting inside the chosen recording span; it is an explicit choice and is undoable. Short early stops keep the configured pattern length. No notes means the pattern is left unchanged.
+![Pitch](images/verbal/pitch.png)
 
-## Behavior and limits
+| Field | Range | Meaning |
+|---|---|---|
+| ROOT | C–B | Tonic used by the selected scale. It does not transpose every sung note by a fixed interval. |
+| SCALE | Chromatic / Major / Minor | Chromatic permits all semitones. Major/Minor move detected pitches to a nearby permitted scale tone. Start with Chromatic when testing recognition. |
+| CHORD | Mono / Major / Minor / Fifth / Octave / Maj7 / Min7 | Mono writes one note. Other choices generate a fixed chord from the detected/corrected root. This is not recognition of several simultaneous singers; fixed chord intervals can include notes outside the selected scale. |
 
-- Monophonic singing/humming: chords are generated from one detected root. This is not polyphonic transcription.
-- The live monitor is provisional and has detector/audio latency. Offline analysis uses lookahead and source-frame timing, so stored events do not inherit that live-monitor delay. Audio-clock alignment is estimated at the first processing block; device measurements are still needed.
-- Internal, fixed tempo only. A tempo change cancels the take. External clock/MTC recording is refused. Start with a straight pattern and no swing for timing checks.
-- Capture is bounded to 120 seconds. Maximum 2048 generated notes per take. Analysis runs on a worker; audio rendering has no new allocations, file I/O or locks.
-- Cleanup suppresses short pitch runs and bridges short detector dropouts while energy remains present. Quiet syllable gaps stay separate. It cannot guarantee that every incorrectly sung or detected pitch is corrected.
-- Leaving the page, selecting another track/project, losing the input or unplugging headphones cancels capture safely. A target modified during analysis is not overwritten. Original input settings are restored on exit.
-- A rear-input track/loop can occupy the shared ADC; release that input before opening Voice MIDI. The page reports input conflicts rather than secretly changing other tracks.
-- This first host feature has its own pitch/recording settings. It does not expose a general sequencer API to other plugins and does not change stock MPC/Live III support.
+## INPUT — K1, K2, K3
 
-## Return to ordinary Melodee
+![Input](images/verbal/input.png)
 
-Power down, restore your original `autorun` backup (and original root launcher if using a different one), then boot normally. Your existing projects remain on the card. No device installation is performed remotely by this development task.
+| Field | Range | Meaning |
+|---|---|---|
+| INPUT GAIN | −12 to +24 dB | Software gain before detection and in the dry headphone voice monitor. It cannot repair clipping that already happened at the ADC. Existing input gain remains part of the signal path. |
+| GATE | −70 to −20 dB | Minimum signal energy for note detection. A more negative value admits quieter singing and more noise; a less negative value rejects more noise but can miss soft syllables. It does not gate the dry voice monitor. |
+| CLEANUP | 20–150 ms | Minimum stable note-run length and suppression of brief detector errors/dropouts in offline analysis. Higher values smooth more but may remove deliberately short notes. Real quiet syllable gaps stay separate. |
+
+Start at gain 0 dB, gate −48 dB and cleanup 60 ms. For missed soft notes lower Gate slightly. For short unwanted pitch runs raise Cleanup modestly; for fast deliberate syllables lower it. The meter is a relative input indicator, not a calibrated dBFS display. Live monitoring remains provisional; cleanup happens after Stop.
+
+## MIXER — K1, K2, K3
+
+![Mixer](images/verbal/mixer.png)
+
+| Field | Range | Meaning |
+|---|---|---|
+| SYNTH/VOICE | Synth to Voice | 0: synth only. 100: dry microphone only. Between them both are heard. MIDI detection/recording continues at either end. |
+| VOICE LEVEL | Off–100% | Independent dry microphone headphone level. Off mutes your voice without muting note recognition. |
+| SYNTH LEVEL | Off–100% | Independent synth monitoring amount while the voice session is active, multiplied by the crossfade and normal track level. Off still permits recording MIDI notes. |
+
+The MIXER row can be adjusted during capture. Other recording settings are fixed for the take. Both levels at Off give silent MIDI capture. Voice monitoring is added to the headphone/line output, outside the detector and recording buffer; it is not written as an audio track or added to USB stems. It is dry and bypasses the master effects. Avoid external speakers feeding the mic.
+
+The session mixer is for auditioning a take. After insertion the microphone closes and the ordinary track level is restored for Grid playback. **Synth page LEVEL** sets the saved instrument output; use Melodee's regular track mixer for final playback volume. Voice-page capture/mixer settings stay in the current app session; they are not embedded in each saved synth patch.
+
+## SYNTH — four native pages
+
+The integrated host uses Melodee's own font, palette, parameter arcs, cards and takeover behavior. Older/unmodified hosts retain the SDK compatibility screen. Plugin IDs `VbSi`/`VbSm` and all 31 parameter positions remain unchanged.
+
+### OSCILLATOR 1
+
+![Oscillator 1](images/verbal/osc1.png)
+
+| K | Field | Meaning |
+|---|---|---|
+| K1 | SOUND | Sine, Saw, Square, Triangle, Bass, Lead, Organ or FM Bell: the main oscillator's timbre. |
+| K2 | LEVEL | Saved synth output, 0–80% linear gain. Independent of the live session crossfade. |
+| K3 | EXPRESS | MIDI velocity-amplitude multiplier, 0.25–4.00x. 1.00x is neutral; high settings saturate the amplitude response at full strength. It does not change pitch sensitivity. |
+
+### OSCILLATOR 2
+
+![Oscillator 2](images/verbal/osc2.png)
+
+| K | Field | Meaning |
+|---|---|---|
+| K1 | OSC2 | Second oscillator's waveform, the same eight choices. |
+| K2 | OCT2 | −2 to +2 octaves relative to oscillator 1. |
+| K3 | BLEND | 0–100% second-oscillator level relative to oscillator 1. 0 disables it; 100 gives equal oscillator contributions. The sum is normalized to avoid simply doubling volume. |
+
+### TONE AND TUNE
+
+![Tone](images/verbal/tone.png)
+
+| K | Field | Meaning |
+|---|---|---|
+| K1 | TONE | Low-pass cutoff, 150–10,000 Hz. Lower values darken the synth; it is not a microphone high/low cut. |
+| K2 | DETUNE | Oscillator 2 fine tuning, −50 to +50 cents. 100 cents equals one semitone. Most audible with Blend above zero. |
+| K3 | GLIDE | Pitch smoothing, 0–250 ms. Higher values slide more slowly; this changes the sound, not MIDI note placement. |
+
+### ENVELOPE
+
+![Envelope](images/verbal/envelope.png)
+
+| K | Field | Meaning |
+|---|---|---|
+| K1 | ATTACK | 1–100 ms: how quickly a synth voice rises after note-on. Longer attack can sound late even when its Grid note is correctly placed. |
+| K2 | RELEASE | 10–800 ms: how long the sound fades after note-off. Does not extend stored MIDI-note lengths. |
+| K3 | EXPRESS | The same velocity control as on Oscillator 1; both pages edit the same saved parameter. |
+
+## Analysis, Grid and recovery
+
+![Analysis](images/verbal/analysis.png)
+
+The progress bar shows offline analysis, cleanup and quantization. Successful results open Roll automatically; edit pitch, starts and lengths there as usual. The detected mic input remains monophonic; chords are generated. No MIDI-file import, MMC or replay-to-record pass is used.
+
+![Voice MIDI first in HERE](images/verbal/menu.png)
+
+Use internal, fixed tempo and a straight pattern for timing tests. External clock/MTC is refused; tempo changes cancel a capture. Target/project changes discard stale results. A silent/unstable take keeps existing notes and returns to a usable ready state. Maximum 2048 generated notes. Leaving Stage/Voice2MIDI, changing tracks or unplugging headphones ends the live mic session and restores its previous input settings.
+
+If there is no meter, check headphones, mic availability and gain. Rear-input tracks/loops can occupy the shared ADC. If the meter moves but notes are absent, hum longer notes, reduce Gate or Cleanup, and try Chromatic/Mono. If notes arrive but the synth is silent, check SYNTH/VOICE, SYNTH LEVEL, synth LEVEL, track mute and the main volume. If a pot does not move immediately, cross the saved value for normal Melodee takeover.
+
+**Experimental hardware-test release:** desktop/native ARM64 tests do not establish device latency, every voice's accuracy or physical headphone routing. Preserve the previous working SD package until tested.

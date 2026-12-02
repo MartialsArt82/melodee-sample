@@ -124,6 +124,8 @@ inline unsigned menu_here(const Project& project, const UiState& ui, std::array<
     const auto& track = project.tracks[ui.track % track_count];
     unsigned n = 0;
     auto add = [&](J job, const char* name, const char* key, bool danger = false) { if (n < menu_here_max) out[n++] = {job, name, key, danger}; };
+    if (track.engine == EngineKind::Plugin && (ui.page == PageId::Stage || ui.page == PageId::Roll || ui.page == PageId::Edit))
+        add(J::VoiceMidi, "VOICE MIDI", "MIC TO PATTERN");
     auto freeze = [&] { // a used track that is not an audio track: its PRINT sheet (Full's)
         if (freeze_shown(ui) && track.used() && !track.is_audio()) add(J::Freeze, "FREEZE", track.engine == EngineKind::Sampler ? "SAMPLE RECORD, B3" : "SAMPLE RECORD");
     };
@@ -176,8 +178,6 @@ inline unsigned menu_here(const Project& project, const UiState& ui, std::array<
         break;
     default: break;
     }
-    if (track.engine == EngineKind::Plugin && (ui.page == PageId::Stage || ui.page == PageId::Roll || ui.page == PageId::Edit))
-        add(J::VoiceMidi, "VOICE MIDI", "MIC TO PATTERN");
     return n;
 }
 

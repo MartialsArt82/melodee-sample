@@ -1147,6 +1147,26 @@ void preview_lists(Snapshot& s, unsigned starred, unsigned recent) {
     s.files.push_back(star); s.files.push_back(last);
 }
 
+// Renderer-driven documentation states for the native Verbal integration.
+void verbal_scene(Snapshot& s, int page = -1) {
+    s.ui.track=0; s.playing=false; s.held_keys.fill(-1);
+    auto& t=s.project.tracks[0];t.engine=EngineKind::Plugin;t.plugin=0;
+    std::snprintf(s.project.plugins[0].path,plugin_path_length,"%s","/media/card/Melodee/Plugins/Verbal Instrument/VerbalInstrument.so");
+    std::snprintf(s.project.plugins[0].name,sizeof(s.project.plugins[0].name),"Verbal Instrument");
+    t.set_name("VERBAL");s.ui.voice.active=true;s.ui.voice.note=57;s.ui.voice.level=55;
+    if(page<0){s.ui.page=PageId::VoiceMidi;s.ui.voice.row=-page-1;return;}
+    s.ui.page=PageId::Stage;stage_go(s.ui,EngineKind::Plugin,StageKind::PluginEdit);
+    auto& panel=s.ui.plugin_panel;panel={};panel.entry=0;panel.status=PluginStatus::Ready;
+    panel.instrument=true;panel.rows=4;panel.pages=4;panel.page=panel.row=uint16_t(page);panel.page_rows=1;
+    panel.window_first=uint16_t(page*3);panel.window_rows=1;panel.prev_page=uint16_t(std::max(page-1,0));panel.next_page=uint16_t(std::min(page+1,3));
+    const char* names[]={"OSCILLATOR 1","OSCILLATOR 2","TONE AND TUNE","ENVELOPE"};
+    const char* labels[][3]={{"Sound","Level","Express"},{"Osc2","Oct2","Blend"},{"Tone","Detune","Glide"},{"Attack","Release","Express"}};
+    const char* values[][3]={{"SINE","35%","1.00 X"},{"SAW","0 OCT","35%"},{"1800 HZ","7 CT","8 MS"},{"3 MS","70 MS","1.00 X"}};
+    std::snprintf(panel.name,sizeof(panel.name),"Verbal Instrument");std::snprintf(panel.page_name,sizeof(panel.page_name),"%s",names[page]);
+    const int positions[][3]={{0,438,200},{143,500,350},{592,570,32},{239,444,200}};
+    for(int k=0;k<3;++k){auto& a=panel.params[k];a.used=true;a.value=int16_t(positions[page][k]);std::snprintf(a.name,sizeof(a.name),"%s",labels[page][k]);std::snprintf(a.text,sizeof(a.text),"%s",values[page][k]);panel.window[k]=a;}
+    s.ui.plugin_row[0]=uint16_t(page);
+}
 const Preview previews[] {
     {"stage", [](Shell&, Snapshot& s) { s.ui.page = PageId::Stage; s.playing = true; }}, // track 1, a synth plug-in: B1 MIX
     // The place bar (shell/place_bar.h) on the kit's Pads, its pattern slot 8 made 4 bars long (no other preview
@@ -2134,7 +2154,16 @@ const Preview previews[] {
          s.ui.turning = 0; s.ui.turned_at = s.now;
      }},
     // The STEMS sheet (Shift + B3 on a kit pad's TRIM): before SEPARATE, and the job two thirds done.
-    {"voicemidi", [](Shell&, Snapshot& s) { s.ui.page=PageId::VoiceMidi;s.ui.track=0;s.project.tracks[0].engine=EngineKind::Plugin;s.ui.voice.note=57;s.ui.voice.level=55; }},
+    {"voicemidi", [](Shell&, Snapshot& s) { verbal_scene(s); }},
+    {"verbalpitch", [](Shell&, Snapshot& s) { verbal_scene(s,-2);s.ui.voice.values[5]=1; }},
+    {"verbalinput", [](Shell&, Snapshot& s) { verbal_scene(s,-3); }},
+    {"verbalmixer", [](Shell&, Snapshot& s) { verbal_scene(s,-4);s.ui.voice.values[9]=35; }},
+    {"verbalsynth1", [](Shell&, Snapshot& s) { verbal_scene(s,0); }},
+    {"verbalsynth2", [](Shell&, Snapshot& s) { verbal_scene(s,1); }},
+    {"verbaltone", [](Shell&, Snapshot& s) { verbal_scene(s,2); }},
+    {"verbalenvelope", [](Shell&, Snapshot& s) { verbal_scene(s,3); }},
+    {"verbalnewtrack", [](Shell&, Snapshot& s) { verbal_scene(s);s.ui.page=PageId::Stage;s.project.tracks[0]=Track{};s.ui.new_sources=false;s.ui.new_pick=5;s.ui.new_pick_at=0; }},
+    {"verbalmenu", [](Shell&, Snapshot& s) { verbal_scene(s,0);s.ui.menu=1;s.ui.menu_row=0; }},
     {"voicemidianalysis", [](Shell&, Snapshot& s) { s.ui.page=PageId::VoiceMidi;s.ui.track=0;s.project.tracks[0].engine=EngineKind::Plugin;s.ui.voice.phase=2;s.ui.voice.progress=64; }},
     {"stems", [](Shell&, Snapshot& s) { stems_scene(s); }},
     {"stemsrun", [](Shell&, Snapshot& s) {

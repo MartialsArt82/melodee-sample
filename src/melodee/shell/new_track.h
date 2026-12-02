@@ -22,12 +22,12 @@ namespace melodee {
 
 class Context;
 
-enum class NewChoice : uint8_t { Plugin, Kit, Samples, Keygroup, Record, MidiOut, MidiUsb, MidiAllUsb, Audio, Count };
+enum class NewChoice : uint8_t { Plugin, Kit, Samples, Keygroup, Record, MidiOut, MidiUsb, MidiAllUsb, Audio, Voice2Midi, Count };
 constexpr unsigned new_choice_count = unsigned(NewChoice::Count);
 
 // The track types, in the MPC's order, and each one's sources (the first is the one the carousel opens on,
 // a type with one source makes it at once).
-enum class NewType : uint8_t { Drum, Keygroup, Plugin, Midi, Audio, Count };
+enum class NewType : uint8_t { Drum, Keygroup, Plugin, Midi, Audio, Voice2Midi, Count };
 constexpr unsigned new_type_count = unsigned(NewType::Count);
 struct NewSources { NewChoice items[3]; uint8_t count, first; };
 constexpr NewSources type_sources(NewType type) {
@@ -37,6 +37,7 @@ constexpr NewSources type_sources(NewType type) {
     case NewType::Plugin: return {{NewChoice::Plugin}, 1, 0};
     case NewType::Midi: return {{NewChoice::MidiOut, NewChoice::MidiUsb, NewChoice::MidiAllUsb}, 3, 1}; // USB-C first
     case NewType::Audio: return {{NewChoice::Audio}, 1, 0};
+    case NewType::Voice2Midi: return {{NewChoice::Voice2Midi}, 1, 0};
     default: return {{NewChoice::Plugin}, 1, 0};
     }
 }

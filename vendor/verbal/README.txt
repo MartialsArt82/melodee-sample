@@ -1,1 +1,1 @@
-Verbal Sample source, Paul Weigl, MIT. Vendored from MartialsArt82/verbal-sample commit 20f9a1a. Built here only as the MIDI instrument. Sample screen/ABI drawing helpers: Kerem Kilic (Ellic Studio), MIT; see vendor/sample-sdk/LICENSE.
+Verbal Sample source, Paul Weigl, MIT. Vendored from MartialsArt82/verbal-sample commit 1d881e0. Built here only as the MIDI instrument. Sample screen/ABI drawing helpers: Kerem Kilic (Ellic Studio), MIT; see vendor/sample-sdk/LICENSE.

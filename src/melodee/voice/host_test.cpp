@@ -3,6 +3,8 @@
 #include "melodee/shell/shell.h"
 #include "melodee/voice/analysis.h"
 #include "melodee/model/project_file.h"
+#include "melodee/plugin/vst2_instance.h"
+#include "melodee/shell/new_track.h"
 #include <chrono>
 #include <thread>
 #include <cstdio>
@@ -12,6 +14,29 @@ namespace melodee {
 int verbal_host_test() {
     try {
         auto check=[](bool ok,const char*what){if(!ok)throw std::runtime_error(what);};
+        juce::String error;
+        auto instrument = Vst2Instance::load(juce::File::getCurrentWorkingDirectory().getChildFile("build/verbal/VerbalInstrument.so"), 44100, 128, error);
+        check(bool(instrument), "bundled instrument failed to open");
+        check(!instrument->hasScreen(), "Verbal did not opt into native Melodee controls");
+        instrument->prepareToPlay(44100, 128);
+        juce::AudioBuffer<float> audio(2,128); juce::MidiBuffer midi;
+        midi.addEvent(juce::MidiMessage::noteOn(1,69,uint8_t(100)),0);
+        double energy = 0;
+        for (int i=0;i<50;++i) {
+            audio.clear(); instrument->processBlock(audio,midi); midi.clear();
+            for(int f=0;f<128;++f) energy += audio.getSample(0,f)*audio.getSample(0,f);
+        }
+        check(energy>1, "native-host MIDI did not play the synth");
+        instrument->releaseResources(); instrument.reset();
+        voice::Monitor monitor;
+        std::array<int32_t,256> raw{},heard{}; raw.fill(10000000);
+        monitor.process(raw.data(),heard.data(),128,1);
+        check(heard.back()==0,"muted voice monitor leaked audio");
+        monitor.gain.store(.5f); monitor.process(raw.data(),heard.data(),128,1);
+        check(heard.back()>4900000&&heard.back()<5100000,"voice level did not scale microphone");
+        check(raw.back()==10000000,"voice monitoring modified captured input");
+        monitor.gain.store(0);heard.fill(0);monitor.process(raw.data(),heard.data(),128,1);
+        check(heard.back()==0,"voice monitor did not mute");
         auto host=std::make_unique<EngineHost>();
         auto shell=std::make_unique<Shell>(*host);
         auto& c=shell->context();auto& project=shell->project();auto& patterns=shell->patterns();
@@ -22,6 +47,9 @@ int verbal_host_test() {
         std::array<int32_t,256> out{},in{};
         for(int i=0;i<8;i++)host->render(out.data(),128,1.f,in.data());
         c.voice_open();check(bool(c.voice_recorder),"voice page did not open");
+        host->render(out.data(),128,1.f,in.data());
+        c.ui.voice.values[9]=50;c.voice_tick();check(c.voice_monitor.gain.load()>.49f,"mixer did not enable voice monitor");
+        c.ui.voice.values[9]=0;c.voice_tick();check(c.voice_monitor.gain.load()==0,"synth-only mix leaked microphone");
         for(int i=0;i<8;i++){host->render(out.data(),128,1.f,in.data());c.now+=3;c.record_tick(c.now);}
         c.voice_record();
         for(int b=0;b<1800&&c.ui.page!=PageId::Roll;b++){

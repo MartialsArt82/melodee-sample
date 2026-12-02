@@ -100,6 +100,7 @@ void make_new_track(Context& c, NewChoice choice) {
     if (c.track().used()) return;
     bool picked = ui.new_for == int8_t(t);
     PageId back = ui.new_back;
+    if (choice == NewChoice::Voice2Midi) { c.voice_create(); return; }
     if (choice == NewChoice::Plugin) { // the card's instruments: the track turns PLUGIN once one is picked (choose_plugin)
         c.open_plugin_picker(UiState::PluginTarget::Instrument);
         if (picked) ui.plugin_back = back;

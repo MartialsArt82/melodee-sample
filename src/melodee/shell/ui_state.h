@@ -92,7 +92,8 @@ constexpr int32_t flatten_tail_max = 20;
 
 struct UiState {
     struct VoiceMidiState {
-        std::array<int, 9> values {{3, 4, 0, 0, 0, 0, 0, -48, 60}};
+        std::array<int, 12> values {{3, 4, 0, 0, 0, 0, 0, -48, 60, 0, 100, 100}};
+        bool active = false;
         int row = 0, phase = 0, progress = 0, note = -1, level = 0;
     } voice;
     PageId page = PageId::Stage;

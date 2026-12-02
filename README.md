@@ -1,4 +1,4 @@
-> **Verbal integration fork** of **Melodee by Kerem Kiliç (Ellic Studio)**, based on **0.11.0**. The `verbal-integration` branch adds native microphone capture, monitoring through a Plugin instrument, offline note cleanup/quantization and automatic undoable insertion into its pattern. See the [Verbal user guide](docs/VERBAL-USER-GUIDE.md). This is an experimental device-test build; use the manual SD package and retain a working-card backup.
+> **Verbal integration fork** of **Melodee by Kerem Kiliç (Ellic Studio)**, based on **0.11.0**. The `verbal-integration` branch adds **Voice2MIDI** directly after Audio in track creation, native Melodee synth controls, a live Synth/Voice mixer, offline note cleanup/quantization and automatic undoable Grid insertion. See the [illustrated field guide](docs/VERBAL-USER-GUIDE.md) and the [SD package / German PDF handbook](https://github.com/MartialsArt82/melodee-sample/releases/tag/v0.11.0-verbal.2). This is an experimental device-test build; use the manual SD package and retain a working-card backup.
 
 <h1 align="center"><img src="docs/images/melodee-wordmark.png" alt="Melodee" width="404"></h1>
 

@@ -11,6 +11,7 @@
 #include "melodee/model/generators.h"
 #include "melodee/model/jam_log.h"
 #include "melodee/plugin/plugin_screen.h"
+#include "melodee/voice/monitor.h"
 #include "melodee/shell/auto_sample.h"
 #include "melodee/shell/bindings.h"
 #include "melodee/shell/capture_ring.h"
@@ -102,6 +103,11 @@ public:
     void send(const Command& command);
     // Pages
     void voice_open();
+    void voice_create();
+    void voice_synth();
+    void voice_mix();
+    voice::Monitor voice_monitor;
+    int voice_mix_sent = -1;
     void voice_record();
     void voice_tick();
     void voice_close();
