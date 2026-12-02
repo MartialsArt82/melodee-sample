@@ -46,5 +46,6 @@ with zipfile.ZipFile(archive) as z:
         digest,name=line.split(None,1);assert hashlib.sha256(z.read(prefix+name)).hexdigest()==digest
     assert z.read(plugin+'VerbalInstrument.so')==instrument
 (out/'VERBAL-USER-GUIDE.md').write_bytes((r/'docs/VERBAL-USER-GUIDE.md').read_bytes())
+(out/'VERBAL-TEST-REPORT.md').write_bytes((r/'docs/VERBAL-TEST-REPORT.md').read_bytes())
 (out/'SHA256SUMS.txt').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(out.iterdir()) if p.is_file() and p.name!='SHA256SUMS.txt'))
 print(archive)

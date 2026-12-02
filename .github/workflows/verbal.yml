@@ -26,7 +26,7 @@ jobs:
           docker build --platform linux/arm64 -t melodee-builder tools/plugin_support
       - name: Build and verify
         run: |
-          docker run --rm --platform linux/arm64 -v "$PWD:/work" -e MELODEE_VERSION=v0.11.0-verbal.1 melodee-builder sh -c 'make -j3 && python3 -m unittest discover -s tests -v && python3 -m unittest discover -s core/tests -v && build/melodee --verbal-host-test && build/melodee --self-test build/verbal-test.wav && build/melodee --melodee-monkey && mkdir -p build/verbal-preview && build/melodee --melodee-preview build/verbal-preview && strip -o build/melodee.release build/melodee && build/melodee.release --verbal-host-test'
+          docker run --rm --platform linux/arm64 -v "$PWD:/work" -e MELODEE_VERSION=v0.11.0-verbal.1 melodee-builder sh -c 'ulimit -s 65536 && make -j3 && python3 -m unittest discover -s tests -v && python3 -m unittest discover -s core/tests -v && build/melodee --verbal-host-test && build/melodee --self-test build/verbal-test.wav && build/melodee --melodee-monkey && mkdir -p build/verbal-preview && build/melodee --melodee-preview build/verbal-preview && strip -o build/melodee.release build/melodee && build/melodee.release --verbal-host-test'
       - name: Fetch unchanged upstream runtime and stem assets
         run: |
           mkdir -p build/upstream

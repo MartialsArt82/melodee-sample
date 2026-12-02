@@ -19,7 +19,7 @@ void Context::voice_open() {
     if(host.playing()||ui.recording||ui.rec_armed){notice("Voice MIDI: stop transport first");return;}
     if(track().engine!=EngineKind::Plugin){notice("Voice MIDI: select an instrument track");return;}
     if(input&&!input->jack_out()){notice("Voice MIDI: connect headphones first");return;}
-    if(host.recorder().state()!=TakeRecorder::State::Idle||host.audio_take_track()>=0){notice("Voice MIDI: another capture is active");return;}
+    if(autosample_source>=0||host.recorder().state()!=TakeRecorder::State::Idle||host.audio_take_track()>=0){notice("Voice MIDI: another capture is active");return;}
     if(frozen(ui.track)){notice("Voice MIDI: unfreeze this track first");return;}
     if(!input_free(InputSource::Mic))return;
     voice_close();
@@ -38,13 +38,15 @@ void Context::voice_close() {
     if(!voice_recorder)return;
     for(int key:voice_live)note(unsigned(voice_target),key,0);
     voice_live.clear();
-    if(voice_saw_play&&host.playing())stop();
+    // Cancel an enqueued Play too: the audio thread may not have consumed it yet.
+    if(voice_saw_play||voice_waiting)stop();
     voice_waiting=voice_saw_play=false;
     voice_held=-1;voice_recorder->cancel();voice_recorder.reset();
     ui.settings.input=voice_input;send_knob_state();ui.voice.phase=0;ui.voice.note=-1;
 }
 void Context::voice_record() {
     if(!voice_recorder)return;
+    if(voice_waiting){voice_close();notice("Voice MIDI: take cancelled");return;}
     if(ui.voice.phase==1){voice_recorder->stop(host.recall().written());stop();return;}
     if(ui.voice.phase==2)return;
     if(host.playing()){notice("Voice MIDI: stop first");return;}

@@ -47,7 +47,11 @@ int verbal_host_test() {
         auto reload_project=std::make_unique<Project>();auto reload_patterns=std::make_unique<PatternBank>();
         check(load_project(bytes,*reload_project,*reload_patterns).empty(),"project reload failed");
         check(reload_patterns->at[0][0].events==recorded,"notes lost on save/reload");
-        c.voice_open();check(bool(c.voice_recorder),"second take failed to open");c.voice_close();check(!c.voice_recorder,"cancel did not release worker");
+        c.voice_open();check(bool(c.voice_recorder),"second take failed to open");
+        c.voice_record();c.voice_close();
+        host->render(out.data(),128,1.f,in.data());
+        check(!c.voice_recorder&&!host->playing(),"cancel before Play was consumed left transport running");
+        check(patterns.at[0][0].events==recorded,"cancel changed pattern");
         std::puts("VERBAL HOST TEST PASSED: mic frames -> capture -> offline analysis -> quantized Grid -> undo/redo -> save/reload -> cancel");
         return 0;
     } catch(const std::exception&e){std::fprintf(stderr,"Verbal host test: %s\n",e.what());return 1;}
