@@ -1,12 +1,12 @@
 [submodule "base"]
 	path = base
-	url = ../sample-base.git
+	url = https://github.com/keremimo/sample-base.git
 	branch = main
 [submodule "core"]
 	path = core
-	url = ../ellic-core.git
+	url = https://github.com/keremimo/ellic-core.git
 	branch = main
 [submodule "sdk/sample-plugin-sdk"]
 	path = sdk/sample-plugin-sdk
-	url = ../sample-plugin-sdk.git
+	url = https://github.com/keremimo/sample-plugin-sdk.git
 	branch = main

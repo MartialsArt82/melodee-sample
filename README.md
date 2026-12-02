@@ -1,3 +1,5 @@
+> **Verbal integration development fork** of **Melodee by Kerem Kiliç (Ellic Studio)**. The `verbal-integration` branch starts from Melodee **0.11.0**. It currently prepares the integration work; direct microphone instrument input and voice-to-pattern conversion are **not implemented yet**. No installable custom Melodee release is provided. See [the integration plan](docs/VERBAL-INTEGRATION.md).
+
 <h1 align="center"><img src="docs/images/melodee-wordmark.png" alt="Melodee" width="404"></h1>
 
 <p align="center">A 16-track groovebox for the Akai MPC Sample</p>
