@@ -1,5 +1,7 @@
 name: Verbal integrated ARM64 build
 on:
+  push:
+    branches: [verbal-integration]
   workflow_dispatch:
     inputs:
       publish:
