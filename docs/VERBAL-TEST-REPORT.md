@@ -15,6 +15,10 @@ Experimental integration into **Melodee by Kerem Kiliç (Ellic Studio)**, based 
 
 The host test checks the real microphone-input-to-pattern code path with synthetic input. It does not substitute for a physical microphone or device CPU test. Verbal Instrument's MIDI-to-audio behavior is also tested in its separate plugin repository.
 
+## ARM64 results
+
+GitHub ARM64 run [46898779319](https://github.com/MartialsArt82/melodee-sample/actions/runs/46898779319), source commit `c31585d`, passed compilation, all 64 application tests (one optional Zig test skipped), four core tests, host capture-to-Grid checks before and after stripping, audio self-test, randomized interactions and all 433 UI previews. Package construction and its checksum checks also passed. That run failed only while uploading preview images with restrictive file permissions; the workflow corrects their read permissions before publication. This is native ARM64 testing on a Linux runner, not a physical MPC Sample test.
+
 ## First MPC Sample acceptance test
 
 Use a spare SD card or preserve the working autorun backup. Follow [the user guide](VERBAL-USER-GUIDE.md); do not use the original automatic updater for this fork.
