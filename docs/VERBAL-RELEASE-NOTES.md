@@ -1,19 +1,19 @@
-# Verbal for Melodee — direct Voice2MIDI setup and native UI
+# Verbal for Melodee — Voice2MIDI startup crash fix
 
-Development fork of **Melodee 0.11.0 by Kerem Kiliç (Ellic Studio)**, with Verbal Instrument 0.2.1 by Paul Weigl. Host version **v0.11.0-verbal.2**.
+Development fork of **Melodee 0.11.0 by Kerem Kiliç (Ellic Studio)**, with Verbal Instrument **0.2.2** by Paul Weigl. Complete package **v0.11.0-verbal.3**.
 
-- **Voice2MIDI** follows Audio in the new-track carousel. One push loads the bundled Verbal instrument and opens microphone recording.
-- Native Melodee font, palette, parameter controls and hardware pickup replace the nested custom page selector. Synth pages are immediately editable; B2 returns to VOICE MIDI. SHIFT+B2 retains ARP access.
-- RECORD, PITCH, INPUT and the new **MIXER** pages are directly visible. Synth/Voice crossfade, Voice Level and Synth Level provide independent headphone monitoring; the mixer remains adjustable during capture.
-- **VOICE MIDI first** in the instrument track's HERE menu. Eight-octave C0–B7 keyboard, actual-register/chord highlights and removal of the old outside pot markers.
-- Existing capture, offline cleanup/quantization and undoable automatic Grid insertion remain. Silent takes return to a usable ready state.
-- Instrument Express now scales MIDI velocity amplitude; 1.00x preserves the previous default sound. Plugin IDs and all 31 parameter positions are retained. Core/base/SDK pins are unchanged.
-- **Illustrated German PDF and self-contained HTML handbook**, plus an English illustrated field reference. Guides are inside the SD ZIP and available as separate release assets.
+Fixes the reported SIGSEGV when Voice2MIDI loads/starts its synth. Verbal Instrument declares zero audio inputs, but its shared adapter still read a second input pointer. Melodee legally supplies a one-slot dummy input table, so the read went out of bounds. The instrument now never inspects audio input pointers; the two-input effect retains its normal audio path.
 
-**Experimental physical-device test build.** Automated host/audio/ARM64 checks do not prove physical mic routing, every singing voice's accuracy or device latency. Use headphones and preserve your working card/autorun backup.
+A guarded-page regression test reproduces the old crash (exit 139) and passes after the correction, including a nullptr input table. It is included in both plugin and integrated host test workflows. Earlier nullptr-only tests could not expose this memory-layout-dependent error.
 
-**Manual SD installation, no SSH/root commands.** This fork is not signed for the original automatic updater. Supported base firmware remains 1.3.0.12, 1.4.0.7 and 1.4.0.8. The package reuses public upstream runtime/stem assets and retained licences, with original Verbal fork boot art.
+**Firmware 1.4 is not required for this fix.** Supported base firmware remains 1.3.0.12, 1.4.0.7 and 1.4.0.8. No firmware flash, SSH or root commands are involved.
 
-[English guide](https://github.com/MartialsArt82/melodee-sample/blob/verbal-integration/docs/VERBAL-USER-GUIDE.md) · [Source](https://github.com/MartialsArt82/melodee-sample/tree/verbal-integration)
+All v0.11.0-verbal.2 usability features remain: direct Voice2MIDI track creation, native Melodee controls, live Voice/Synth mixer, Voice MIDI first in HERE, eight-octave keyboard, offline cleanup/quantization and undoable automatic Grid insertion. IDs, 31 parameter slots, project states and core/base/SDK pins are unchanged. The illustrated German PDF/HTML and English guide are included.
+
+For a complete update, power down, back up the card and replace the old autorun and bundled instrument folders with this SD package. For an existing v0.11.0-verbal.2 installation, replacing only the Verbal Instrument folder with [Verbal Sample 0.2.2](https://github.com/MartialsArt82/verbal-sample/releases/tag/v0.2.2) also applies the adapter fix; About will still show the older host version in that case.
+
+Manual SD package, not signed for the original automatic updater. Automated native/ARM64 verification does not replace checking the correction on the user's physical unit. Keep your previous working card backup.
+
+[Guide](https://github.com/MartialsArt82/melodee-sample/blob/verbal-integration/docs/VERBAL-USER-GUIDE.md)
 
 [Support development on Ko-fi](https://ko-fi.com/paulweigl/tip)

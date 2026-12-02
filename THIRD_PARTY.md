@@ -144,4 +144,4 @@ DSP source is compiled into the app, and its factory sounds are new.
 
 The two reserved upstream boot images have been replaced with original MIT-licensed Verbal artwork by Paul Weigl using tools/verbal_boot_art.py and the upstream tools/boot_art.py writer. No upstream reserved boot artwork is included in the rebuilt app. Other original notices remain unchanged.
 
-The vendored Verbal instrument is MIT, Paul Weigl, from MartialsArt82/verbal-sample commit 1d881e0. Its Sample Plugin SDK screen/ABI drawing helpers are MIT, Kerem Kilic (Ellic Studio). Licences are under vendor/verbal/. The host-native voice analysis/worker is MIT; shell/page integration follows this application's AGPL licence.
+The vendored Verbal instrument is MIT, Paul Weigl, from MartialsArt82/verbal-sample commit c98256f. Its Sample Plugin SDK screen/ABI drawing helpers are MIT, Kerem Kilic (Ellic Studio). Licences are under vendor/verbal/. The host-native voice analysis/worker is MIT; shell/page integration follows this application's AGPL licence.
