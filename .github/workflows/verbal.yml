@@ -8,6 +8,10 @@ on:
         type: boolean
         default: false
         description: Publish tested manual-install SD package
+      run_full_suite:
+        type: boolean
+        default: true
+        description: Run full suites (disable only for packaging-only changes to already tested code)
 permissions:
   contents: read
 jobs:
@@ -28,8 +32,10 @@ jobs:
         run: |
           docker run --rm --platform linux/arm64 -v "$PWD:/work" -e MELODEE_VERSION=v0.11.0-verbal.1 melodee-builder sh -c 'ulimit -s 65536 && make -j4'
       - name: Application tests
+        if: github.event_name == 'push' || inputs.run_full_suite
         run: docker run --rm --platform linux/arm64 -v "$PWD:/work" melodee-builder sh -c 'ulimit -s 65536 && python3 -m unittest discover -s tests -v'
       - name: Core tests
+        if: github.event_name == 'push' || inputs.run_full_suite
         run: docker run --rm --platform linux/arm64 -v "$PWD:/work" melodee-builder sh -c 'ulimit -s 65536 && python3 -m unittest discover -s core/tests -v'
       - name: Recording, audio and interaction checks
         run: docker run --rm --platform linux/arm64 -v "$PWD:/work" melodee-builder sh -c 'build/melodee --verbal-host-test && build/melodee --self-test build/verbal-test.wav && build/melodee --melodee-monkey'
