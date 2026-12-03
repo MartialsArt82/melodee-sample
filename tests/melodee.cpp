@@ -1970,6 +1970,25 @@ void button_remap() {
         encoder_press(e, 2000);
         CHECK(encoder_tick(e, 2000 + menu_hold_ms) && !encoder_tick(e, 9000)); // held: the MENU, once
         CHECK(!encoder_release(e) && !encoder_release(e)); // its release is no tap
+        encoder_press(e, UINT32_MAX - 100);
+        CHECK(!encoder_tick(e, 398, stop_menu_hold_ms));
+        CHECK(encoder_tick(e, 399, stop_menu_hold_ms)); // 500 ms, including clock rollover
+        CHECK(!encoder_tick(e, 999, stop_menu_hold_ms));
+        encoder_release(e);
+        UiState quick;
+        CHECK(quick_menu_allowed(quick));
+        quick.shift = true; CHECK(!quick_menu_allowed(quick)); quick.shift = false;
+        quick.seq_held = true; CHECK(!quick_menu_allowed(quick)); quick.seq_held = false;
+        quick.voice.active = true; CHECK(quick_menu_allowed(quick));
+        quick.voice.phase = 1; CHECK(!quick_menu_allowed(quick)); quick.voice = {};
+        quick.ask = UiState::Ask::ClearTrack; CHECK(!quick_menu_allowed(quick)); quick.ask = UiState::Ask::None;
+        quick.loading = true; CHECK(!quick_menu_allowed(quick)); quick.loading = false;
+        quick.menu = menu_quick_view;
+        CHECK(!quick_menu_allowed(quick) && menu_destinations(quick.menu));
+        CHECK(menu_place_shown(quick, 9) && std::string(menu_place(quick, 9).name) == "VOICE MIDI");
+        CHECK(menu_tile_turn(quick, 8, 1) == 9 && menu_tile_turn(quick, 9, 1) == 10);
+        quick.menu = menu_go_view;
+        CHECK(!menu_place_shown(quick, 9) && menu_tile_turn(quick, 8, 1) == 10);
         CHECK(menu_tile_of(PageId::Mixer) == 8 && menu_tile_of(PageId::Scenes) == 4 && menu_tile_of(PageId::Master) == 10 && menu_tile_of(PageId::Edit) == 0);
         CHECK(menu_tile_of(PageId::Patterns) == 4 && menu_places()[4].page == PageId::Scenes && std::string(menu_places()[4].name) == "SEQUENCE"); // Seq's home
         CHECK(menu_tile_turn(12, 1) == 13 && menu_tile_turn(15, 1) == 8 && menu_tile_turn(8, -1) == 15); // across a row, then the row below

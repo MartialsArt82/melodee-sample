@@ -1,16 +1,26 @@
 # Verbal for Melodee — illustrated guide
 
-**v0.11.0-verbal.3**, based on **Melodee 0.11.0 by Kerem Kiliç (Ellic Studio)**, with Verbal Instrument 0.2.2 by Paul Weigl. MPC Sample only. The integrated host captures the microphone, monitors the synth, analyses the take after Stop and inserts MIDI notes directly into the selected Melodee pattern. Its Grid opens automatically.
+**v0.11.0-verbal.4**, based on **Melodee 0.11.0 by Kerem Kiliç (Ellic Studio)**, with Verbal Instrument 0.2.2 by Paul Weigl. MPC Sample only. The integrated host captures the microphone, monitors the synth, analyses the take after Stop and inserts MIDI notes directly into the selected Melodee pattern. Its Grid opens automatically.
 
 ## Crash fix in this release
 
 Firmware 1.4 is not required for this fix; 1.3.0.12 remains a supported target. Verbal Instrument 0.2.2 fixes an out-of-bounds read of a nonexistent second audio input in the zero-input synth adapter. Replace the old instrument binary even if you keep an existing project. All MIDI/Grid, mixer and UI features are retained.
 
+## Stop-hold quick menu
+
+Press Stop to stop transport immediately. Keep it held for **0.5 seconds** to open **STOP MENU**. Release Stop: the menu stays open. Press a pad to open its matching tile, or turn the encoder and press it / **B3 OPEN**. **B1 BACK** cancels. **B2 HERE** opens the current page's context jobs. Pad 10 opens **VOICE MIDI** on the selected plugin-instrument track; it does not change tracks or load a different synth. Other track types receive an explanatory notice.
+
+The tiles follow the hardware pad layout (1–4 at the bottom, 13–16 at the top). Basic mode still hides Motion and Looper. Shift+Stop remains panic, Seq+Stop retains its sequence job, and active takes, loading, confirmations and other modal controls take priority. Another button, pad or knob used before the hold threshold cancels the long-press gesture. Only the displayed menu's pads select pages; there are no new blind Stop+pad shortcuts.
+
+![Stop-hold quick menu](https://github.com/MartialsArt82/melodee-sample/releases/download/v0.11.0-verbal.4/Stop-Menu.png)
+
+[All destinations and controls](STOP-MENU.md). This is an independent Melodee-style implementation of a shortcut overview, inspired by DFOS's documented Stop-hold map; no DFOS code or assets are used.
+
 ## Install and start
 
 Power down and back up your working card/autorun, or use a spare card. Replace the backed-up autorun and Verbal Instrument folders with the complete matching release package at the card root; keep your projects. Both the Melodee binary and Verbal .so must be updated. It supplies `autorun/`, the root `autorun.sh`, and `Melodee/Plugins/Verbal Instrument/VerbalInstrument.so` with its native parameter-page sidecar. Retain the usual Developer Mode setting on firmware 1.4. No SSH or root commands are needed. This is a manual SD package, not an update signed for the original automatic updater. Supported base firmware remains 1.3.0.12, 1.4.0.7 and 1.4.0.8. For SampleBoot, retain its existing mod-entry procedure.
 
-Connect headphones before starting. Check About for **v0.11.0-verbal.3**. Select an empty track, turn to **Voice2MIDI**, immediately after Audio, and push. The bundled Verbal instrument loads automatically and the recording page opens. Internally this remains a compatible Plugin track; it does not add a new project-file engine type.
+Connect headphones before starting. Check About for **v0.11.0-verbal.4**. Select an empty track, turn to **Voice2MIDI**, immediately after Audio, and push. The bundled Verbal instrument loads automatically and the recording page opens. Internally this remains a compatible Plugin track; it does not add a new project-file engine type.
 
 ![Voice2MIDI in track selection](images/verbal/new-track.png)
 

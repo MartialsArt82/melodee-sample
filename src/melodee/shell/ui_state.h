@@ -139,7 +139,7 @@ struct UiState {
     // key (B1 STAY when it opens), a question's (B1 CANCEL when asked), Project's tiles (B1 SAVE).
     uint8_t exit_pick = 0, ask_pick = 0, project_pick = 0;
     // The MENU (shell/menu.h), the encoder held: 0 closed, 1 HERE (the page's jobs as cards), 2 GO (the sixteen
-    // places as the pads sit); the tile the wheel is on (a pad's index) and the card.
+    // places as the pads sit), 3 LEARN, 4 Stop-hold quick map; the wheel's tile (a pad index) and card.
     uint8_t menu = 0, menu_tile = 0, menu_row = 0;
     // The undo list (shell/history_list.h), Shift + Minus held: open, and the row the cursor is on.
     bool history = false;

@@ -386,6 +386,7 @@ void Shell::lights(SurfaceLights& lights, uint32_t now) {
         for (const auto& [slot, ranges] : holds_sent) if (!find(holds, slot)) library_->hold(slot, {});
         holds_sent = std::move(holds);
     }
+    if (!stock_controls() && encoder_tick(stop_menu, now, stop_menu_hold_ms)) quick_menu_open(context_);
     if (!stock_controls() && encoder_tick(enc, now)) menu_open(context_); // the encoder held: the MENU (shell/menu.h)
     if (!stock_controls() && history_tick(history_hold, now)) history_open(context_); // Shift + Minus held: the undo list (shell/history_list.h)
     mixer_view_tick(mixer_view, ui_, now); // the mixer's Plus / Minus held: the card or the strips (shell/mixer_channels.h)

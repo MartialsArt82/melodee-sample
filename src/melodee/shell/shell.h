@@ -200,6 +200,8 @@ private:
     FrameView zoomed_view() const; // Trim's or Chop's view zoomed in, in 44.1 kHz frames; none when not zoomed
     StreamHolds holds_sent;     // what the library was last asked to hold
     unsigned format_seen = 0; // the engine's format_changes() the project was last sent again for
+    EncoderHold stop_menu; // plain Stop held: quick destination map (the transport stops immediately)
+    uint16_t menu_pads = 0; // menu selections consume their releases, never sending notes into the destination
     EncoderHold enc; // the encoder's push: a tap is the page's, a hold opens the MENU (shell/menu.h)
     TapHold tap; // Tap Tempo held: the tempo on the encoder, or the Tempo page (shell/tap_hold.h)
     HistoryHold history_hold; // Shift + Minus: a tap undoes, a hold opens the undo list (shell/history_list.h)

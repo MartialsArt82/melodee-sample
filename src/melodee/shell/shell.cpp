@@ -152,6 +152,8 @@ void Shell::surface(const SurfaceEvent& event, uint32_t now) {
     last_input_ = now; // a hand on the controls: the background save waits (shell/autosave.h)
     HitStamp stamp(context_, event.timestamp_ns);
     const auto& input = event.input;
+    if (input.kind == SurfaceInput::Kind::Control && stop_menu.down && !ui_.menu)
+        stop_menu.fired = true; // turning a control interrupts a plain Stop hold
     { // the crash report's last presses (melodee/crash_log.h), with the page and track they were made on
         char line[80] = {};
         uint32_t key = 0;
@@ -292,6 +294,9 @@ void Shell::usage_tick(uint32_t now) {
 // Each press on a page is one undo step of what the page edits, unless it kept
 // an edit of its own (parity phase 10); Shift and undo / redo themselves are not.
 void Shell::button(Button b, bool pressed) {
+    if (b == Button::Stop && !pressed) stop_menu.down = false;
+    if (pressed && b != Button::Stop && stop_menu.down) stop_menu.fired = true; // a chord is not a long plain Stop
+
     if (card_owns_controls(ui_)) { // SD card access (shell/card_access.h): B1, the question's B3, Play and Stop
         if (!pressed) { // a button held as the card went away lets go, doing nothing
             if (b == Button::Shift) ui_.shift = false;
@@ -564,6 +569,8 @@ void Shell::press(Button b, bool pressed) {
         else context_.play();
         break;
     case Button::Stop:
+        if (!stock_controls() && quick_menu_allowed(ui) && !stop_menu.down)
+            encoder_press(stop_menu, context_.now);
         if (ui.page == PageId::Record && stock_record()) context_.record_button(); // the stock app: the take ends, Sample mode on its pad
         else if (ui.page == PageId::Record) context_.send({Command::Type::RecordStop}); // the take ends; Record stays
         ui.resample_pick = false;
@@ -827,6 +834,11 @@ void Shell::hit(unsigned pad, uint8_t velocity, bool down) {
     if (down) velocity = ui_.settings.velocity(velocity); // the pad response
     if (down) ui_.held_pads |= 1u << pad; else ui_.held_pads &= ~(1u << pad);
     if (down && ui_.erase) ui_.erase_used = true; // Erase + pad: its release deletes nothing
+    if (!down && (menu_pads & (1u << (pad % 16)))) {
+        menu_pads &= uint16_t(~(1u << (pad % 16)));
+        return;
+    }
+    if (down && stop_menu.down && !ui_.menu) stop_menu.fired = true;
     if (!down) { // a release goes where its press went
         pad_let_go[pad % 16] = context_.now + 1; // its light fades from here
         if (ui_.name.open() || ui_.colour_sheet) return;
@@ -836,7 +848,7 @@ void Shell::hit(unsigned pad, uint8_t velocity, bool down) {
         pad_job(ui_)(context_, pad, velocity, false);
         return;
     }
-    if (ui_.menu && !ui_.exit_open && ui_.ask == UiState::Ask::None) { menu_pad(context_, pad); return; } // the MENU: GO's pads open their places
+    if (ui_.menu && !ui_.exit_open && ui_.ask == UiState::Ask::None) { menu_pads |= uint16_t(1u << (pad % 16)); menu_pad(context_, pad); return; } // the MENU: GO's pads open their places
     if (ui_.shift && new_track_locked(context_)) return; // Shift + pad's pages wait while an empty track is in hand
     // A press: what the pads are now, the same choice their lights make (shell/pad_context.h, shell/pad_lights.cpp).
     unsigned kit = context_.track().bank % sampler_banks * 16 + pad % 16;

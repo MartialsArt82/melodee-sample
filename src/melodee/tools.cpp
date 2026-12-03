@@ -1212,6 +1212,10 @@ const Preview previews[] {
          s.ui.menu = menu_go_view; s.ui.menu_tile = 8;
          s.machine.render_load = 0.31f; s.machine.track_load[2] = 0.08f; // CPU and the track's share (since the mixer)
      }},
+    {"menustop", [](Shell&, Snapshot& s) {
+         s.ui.page = PageId::Stage; s.ui.track = 0; s.playing = false;
+         s.ui.menu = menu_quick_view; s.ui.menu_tile = 9;
+     }},
     {"menumixer", [](Shell&, Snapshot& s) { // HERE on the mixer: the track's jobs
          s.ui.page = PageId::Mixer; s.ui.track = 2; s.playing = true;
          s.ui.menu = menu_here_view; s.ui.menu_row = 0;

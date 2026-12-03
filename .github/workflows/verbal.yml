@@ -33,7 +33,7 @@ jobs:
           docker build --platform linux/arm64 -t melodee-builder tools/plugin_support
       - name: Build ARM64 application and instrument
         run: |
-          docker run --rm --platform linux/arm64 -v "$PWD:/work" -e MELODEE_VERSION=v0.11.0-verbal.3 melodee-builder sh -c 'ulimit -s 65536 && make -j4'
+          docker run --rm --platform linux/arm64 -v "$PWD:/work" -e MELODEE_VERSION=v0.11.0-verbal.4 melodee-builder sh -c 'ulimit -s 65536 && make -j4'
       - name: Application tests
         if: github.event_name == 'push' || inputs.run_full_suite
         run: docker run --rm --platform linux/arm64 -v "$PWD:/work" melodee-builder sh -c 'ulimit -s 65536 && python3 -m unittest discover -s tests -v'
@@ -78,4 +78,4 @@ jobs:
           cd build/release-download/dist
           sha256sum -c SHA256SUMS.txt
           cd ../../..
-          gh release create v0.11.0-verbal.3 build/release-download/dist/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease --title "Melodee Verbal integration — experimental ARM64 build" --notes-file docs/VERBAL-RELEASE-NOTES.md
+          gh release create v0.11.0-verbal.4 build/release-download/dist/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease --title "Melodee Verbal integration — experimental ARM64 build" --notes-file docs/VERBAL-RELEASE-NOTES.md

@@ -12,7 +12,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 R = Path(__file__).resolve().parents[1]
 OUT = R/'dist'; OUT.mkdir(exist_ok=True)
-VERSION = 'v0.11.0-verbal.3'
+VERSION = 'v0.11.0-verbal.4'
 chapters = [
 ('Start und Installation', 'new-track', [
  'Dieses Paket basiert auf Melodee 0.11.0 von Kerem Kiliç (Ellic Studio). Verbal stammt von Paul Weigl. Es ist für die MPC Sample mit Melodee gedacht, nicht für die Live III. Verbal 0.2.2 behebt den Absturz durch einen unzulässigen Audioeingangs-Zugriff im Synth-Adapter. Firmware 1.4 ist dafür nicht erforderlich; 1.3.0.12 bleibt unterstützt.',
@@ -32,6 +32,16 @@ chapters = [
  ('Synth-Seite','Encoder / − und +','Wechselt die vier Synth-Seiten. K1–K3 verändern die sichtbaren Werte; B1 SYNTH blättert ebenfalls weiter.'),
  ('Synth-Seite','B2 VOICE MIDI','Zurück zur Aufnahme. SHIFT+B2 öffnet weiterhin Melodees ARP-Seite; B3 FX führt zu den normalen Spureffekten.'),
  ('Überall','Encoder halten','MENU öffnen, HERE wählen. VOICE MIDI steht auf Instrument-Stage, Edit und Roll an erster Stelle.')
+]),
+('STOP MENU: Schnell zu einer Seite', 'stop-menu', [
+ 'STOP wirkt sofort. Halte die Taste mindestens eine halbe Sekunde, um STOP MENU zu öffnen. Nach dem Loslassen bleibt das Menü offen. Seine Kacheln liegen wie die Hardware-Pads: 1–4 unten und 13–16 oben. Eine Menü-Auswahl spielt keine Note.',
+ 'Pad 10 öffnet VOICE MIDI für die ausgewählte Plugin-Instrumentenspur. Es wählt keine andere Spur und lädt keinen neuen Synth. Wähle vorher eine passende Instrumentenspur. Im Basic-Modus bleiben MOTION und LOOPER ausgeblendet.',
+ 'SHIFT+STOP bleibt Panic; SEQ+STOP behält seine bisherige Funktion. Bei laufender Gesangsaufnahme, Ladeprozessen oder Bestätigungsfragen hat die jeweilige Bedienung Vorrang. Eine weitere Taste, ein Pad oder ein Drehregler vor Ablauf der halben Sekunde unterbricht das lange Drücken. STOP+Pad ohne angezeigtes Menü ist kein neues Kürzel.'
+], [
+ ('Pad 1–16','Kachel öffnen','Öffnet die im Menü am entsprechenden Pad angezeigte Seite.'),
+ ('Encoder / PUSH','Wählen / öffnen','Drehen markiert eine Kachel; Drücken öffnet sie. B3 OPEN öffnet ebenfalls die markierte Kachel.'),
+ ('B1 BACK','Zurück','Schließt das Schnellmenü ohne Seitenwechsel.'),
+ ('B2 HERE','Seitenfunktionen','Zeigt die kontextbezogenen Funktionen der bisherigen Seite, wie im normalen Melodee-Menü.')
 ]),
 ('RECORD: Aufnahme vorbereiten', 'record', [
  'Beginne zum Test in einem neuen Projekt: interner Takt, vier Takte, 1/16, ADD und Mono. Drücke B3 RECORD und singe zwei längere, deutlich getrennte Töne. Diese Version startet sofort, ohne Einzähler. Mit B3 STOP oder STOP beendest du vorzeitig; andernfalls endet der Take nach der eingestellten Taktzahl.'
@@ -127,7 +137,9 @@ for index,(title,img,paragraphs,rows) in enumerate(chapters,1):
  flow.append(PageBreak());flow.append(Paragraph(str(index)+'. '+escape(title),styles['Heading1']))
  html.append('<section><h2>'+str(index)+'. '+escape(title)+'</h2>')
  if img:
-  path=R/'docs/images/verbal'/f'{img}.png';assert path.is_file(),path
+  path=R/'build/verbal-preview/menustop.png' if img=='stop-menu' else R/'docs/images/verbal'/f'{img}.png'
+  assert path.is_file(),path
+  if img=='stop-menu': (OUT/'Stop-Menu.png').write_bytes(path.read_bytes())
   flow.append(Image(str(path),width=140*mm,height=105*mm));flow.append(para('Beispielansicht der implementierten Oberfläche','CaptionSmall'))
   html.append('<img alt="'+escape(title)+'" src="data:image/png;base64,'+base64.b64encode(path.read_bytes()).decode()+'">')
  for text in paragraphs:flow.append(para(text));html.append('<p>'+escape(text)+'</p>')
