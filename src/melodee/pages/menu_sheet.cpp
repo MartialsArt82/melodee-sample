@@ -90,8 +90,9 @@ void draw_menu(Paint& p, const Snapshot& s) {
     // What the tracks take of each audio block, all together, and the selected track's share (snow: frozen), as the
     // Tracks page showed them (docs/MIXER_PLAN.md step 6, decision 5).
     const float all = s.machine.render_load;
-    h.left.push_back(pill(Icon::Chip, "CPU " + juce::String(int(std::lround(all * 100))) + " %", load_colour(all)));
-    if (s.track().used()) {
+    if (ui.menu != menu_quick_view)
+        h.left.push_back(pill(Icon::Chip, "CPU " + juce::String(int(std::lround(all * 100))) + " %", load_colour(all)));
+    if (s.track().used() && ui.menu != menu_quick_view) {
         const auto& f = s.freeze[s.ui.track % track_count];
         const float load = s.machine.track_load[s.ui.track % track_count];
         h.right.push_back(pill(f.state == FreezeState::Deep ? Icon::DeepSnow : f.frozen() ? Icon::Snow : Icon::Chip,
