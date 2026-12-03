@@ -90,7 +90,7 @@ int verbal_host_test() {
             button(B::Stop,true,6000); shell->lights(lights,6600); button(B::Stop,false,6610);
             check(!c.ui.menu&&c.ui.ask==UiState::Ask::ClearTrack,"Stop menu overrode confirmation");
             c.ui.ask=UiState::Ask::None;
-            button(B::Stop,true,7000); c.ui.loading=true;
+            c.ui.loading=true; button(B::Stop,true,7000);
             shell->lights(lights,7600); button(B::Stop,false,7610); c.ui.loading=false;
             check(!c.ui.menu,"Stop menu overrode loading");
             button(B::Shift,true,8000); button(B::Stop,true,8010);
