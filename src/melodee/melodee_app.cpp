@@ -157,6 +157,7 @@ void MelodeeApp::render(const AudioBlock& input, AudioBlock& output) {
     host.set_usb_submixes(shell.usb_submixes_on());
     host.render(output.data(), audio_frames, shell.volume(), input.data(), &stem_block.track[0][0], input_route.usb_block(audio_frames),
                 usb_full ? usb_block.data() : nullptr);
+    shell.context().voice_monitor.process(input.data(), output.data(), audio_frames, shell.volume());
     // Settings' USB-C in Direct: what a computer plays goes straight to the jacks, dry, while something here would
     // have played it, at the level it would have (before its effects), the direct level and the main volume, eased
     // (base's drivers/direct_monitor.h).

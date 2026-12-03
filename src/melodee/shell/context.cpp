@@ -166,6 +166,7 @@ void Context::new_project(bool kit) {
 
 void Context::switch_to(const Project& next, const PatternBank& bank, const std::string& path,
                         const std::array<std::vector<uint8_t>, max_plugins>* plugin_states, const PrintTable* next_prints) {
+    voice_close();
     send({Type::AllNotesOff, 255});
     import_unsaved = false; // an MPC project's load sets it again once this is done (Shell::lights)
     prints = next_prints ? *next_prints : PrintTable {}; // a print still under way for the last project is dropped (print_tick)
@@ -714,6 +715,7 @@ bool Context::show_drawn(Binding& b) {
 void Context::apply(const Binding& b, int value) {
     using Kind = Binding::Kind;
     value = std::clamp(value, b.min, b.max);
+    if (b.kind == Kind::VoiceMidi) { if (!ui.voice.phase || (ui.voice.phase == 1 && b.id >= 9)) ui.voice.values[unsigned(b.id) % 12] = value; return; }
     if (motion_point_take(*this, b, value)) return; // drawing on Motion: the point under the cursor (shell/motion_points.h)
     if (b.kind == Kind::MotionLane) { // Motion's card: the lane's own card turns (a kit pad's lane: that pad selected first)
         auto& t = track();
@@ -731,6 +733,7 @@ void Context::apply(const Binding& b, int value) {
     if (midi_binding(*this, b, value)) return; // roadmap P4: a MIDI track's device and SysEx file
     auto& t = track();
     switch (b.kind) {
+    case Kind::VoiceMidi: break; // handled above the gesture/undo routing
     case Kind::Param:
         set_param(ui.track, b.id, value);
         if (t.engine != EngineKind::Midi || midi_track::is_cc(b.id) || b.id == midi_track::Bend) record_motion(b.id, value); // of a MIDI track's own, its slots and bend are lanes

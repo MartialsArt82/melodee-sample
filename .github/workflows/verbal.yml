@@ -1,0 +1,81 @@
+name: Verbal integrated ARM64 build
+on:
+  push:
+    branches: [verbal-integration]
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+        description: Publish tested manual-install SD package
+      run_full_suite:
+        type: boolean
+        default: true
+        description: Run full suites (disable only for packaging-only changes to already tested code)
+permissions:
+  contents: read
+jobs:
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Dependencies
+        run: |
+          python3 tools/dependencies.py
+          python3 -m venv build/guide-env
+          build/guide-env/bin/pip install --disable-pip-version-check reportlab==4.4.9
+      - name: ARM64 build images
+        run: |
+          docker build --platform linux/arm64 -t sample-base-builder base/tools
+          docker build --platform linux/arm64 -t melodee-builder tools/plugin_support
+      - name: Build ARM64 application and instrument
+        run: |
+          docker run --rm --platform linux/arm64 -v "$PWD:/work" -e MELODEE_VERSION=v0.11.0-verbal.4 melodee-builder sh -c 'ulimit -s 65536 && make -j4'
+      - name: Application tests
+        if: github.event_name == 'push' || inputs.run_full_suite
+        run: docker run --rm --platform linux/arm64 -v "$PWD:/work" melodee-builder sh -c 'ulimit -s 65536 && python3 -m unittest discover -s tests -v'
+      - name: Core tests
+        if: github.event_name == 'push' || inputs.run_full_suite
+        run: docker run --rm --platform linux/arm64 -v "$PWD:/work" melodee-builder sh -c 'ulimit -s 65536 && python3 -m unittest discover -s core/tests -v'
+      - name: Recording, audio and interaction checks
+        run: docker run --rm --platform linux/arm64 -v "$PWD:/work" melodee-builder sh -c 'build/melodee --verbal-host-test && build/melodee --self-test build/verbal-test.wav && build/melodee --melodee-monkey'
+      - name: Verify previews and stripped release binary
+        run: docker run --rm --platform linux/arm64 -v "$PWD:/work" melodee-builder sh -c 'mkdir -p build/verbal-preview && build/melodee --melodee-preview build/verbal-preview && chmod -R a+rX build/verbal-preview && strip -o build/melodee.release build/melodee && build/melodee.release --verbal-host-test'
+      - name: Fetch unchanged upstream runtime and stem assets
+        run: |
+          mkdir -p build/upstream
+          curl --fail --location https://github.com/keremimo/melodee-sample/releases/download/v0.11.0/Melodee-MPC-Sample-v0.11.0.zip --output build/upstream/Melodee-MPC-Sample-v0.11.0.zip
+          curl --fail --location https://github.com/keremimo/melodee-sample/releases/download/v0.11.0/Melodee-MPC-Sample-v0.11.0.zip.sha256 --output build/upstream/Melodee-MPC-Sample-v0.11.0.zip.sha256
+      - name: Illustrated handbook
+        run: build/guide-env/bin/python tools/verbal_guide.py
+      - name: Manual SD package
+        run: python3 tools/make_verbal_release.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Melodee-Verbal-ARM64
+          path: |
+            dist/*
+            build/verbal-preview/*
+  publish:
+    if: inputs.publish
+    needs: arm64
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Melodee-Verbal-ARM64
+          path: build/release-download
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd build/release-download/dist
+          sha256sum -c SHA256SUMS.txt
+          cd ../../..
+          gh release create v0.11.0-verbal.4 build/release-download/dist/* --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease --title "Melodee Verbal integration — experimental ARM64 build" --notes-file docs/VERBAL-RELEASE-NOTES.md

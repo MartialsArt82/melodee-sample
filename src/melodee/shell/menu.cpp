@@ -30,7 +30,8 @@ unsigned here_count(const Context& c) {
 void go(Context& c, unsigned tile) {
     auto& ui = c.ui;
     const auto& track = c.track();
-    if (!menu_tile_shown(ui, tile)) return; // a place Basic leaves out: its pad does nothing, the MENU stays
+    const bool quick = ui.menu == menu_quick_view;
+    if (!menu_place_shown(ui, tile)) return; // a place Basic leaves out: its pad does nothing, the MENU stays
     if (ui.lesson) { if (tile % 16 == 15) lesson_leave(c, false); return; } // a lesson: LEAVE only
     if (tile % 16 == 15) { ui.menu = menu_learn_view; ui.menu_row = 0; return; } // LEARN: the lessons
     ui.menu = menu_closed;
@@ -57,6 +58,7 @@ void go(Context& c, unsigned tile) {
         break;
     case 7: c.open(PageId::Motion); break;
     case 8: c.open(PageId::Mixer); break;
+    case 9: if (quick) c.voice_open(); break;
     case 10: ui.fx_loop = -1; ui.fx_sub = -1; c.open(PageId::Rack); break; // the selected track's chain
     case 11: c.open(PageId::Looper); break;
     case 12: c.open(PageId::Song); break;
@@ -106,6 +108,7 @@ void run(Context& c, MenuJob job) {
     }
     case J::Looper: c.open(PageId::Looper); break;
     case J::Freeze: c.open_print_sheet(); break;
+    case J::VoiceMidi: c.voice_open(); break;
     case J::Stems: c.open_stems_sheet(); break;
     case J::Flatten: c.flatten_pad(); break;
     case J::ModAdd: mod_add(c); break;
@@ -133,6 +136,15 @@ void menu_open(Context& c) {
     if (ui.lesson) { ui.menu = menu_go_view; ui.menu_tile = 15; } // a lesson: GO, on LEAVE
 }
 
+void quick_menu_open(Context& c) {
+    if (!quick_menu_allowed(c.ui) || card_owns_controls(c.ui)) return;
+    menu_open(c);
+    if (c.ui.menu) {
+        c.ui.menu = menu_quick_view;
+        if (c.ui.page == PageId::VoiceMidi) c.ui.menu_tile = 9;
+    }
+}
+
 bool menu_button(Context& c, SurfaceButton b) {
     using B = SurfaceButton;
     auto& ui = c.ui;
@@ -151,9 +163,12 @@ bool menu_button(Context& c, SurfaceButton b) {
     switch (b) {
     case B::TopLeft: ui.menu = menu_closed; return true;                               // BACK
     case B::TopMiddle: if (here_count(c)) ui.menu = menu_here_view; return true;       // HERE, when the page lists something
-    case B::TopRight: ui.menu = menu_go_view; return true;                             // GO
+    case B::TopRight:
+        if (ui.menu == menu_quick_view) go(c, ui.menu_tile); // OPEN on the Stop menu
+        else ui.menu = menu_go_view;
+        return true;
     case B::WheelPush:
-        if (ui.menu == menu_go_view) { c.usage.menu_go(c.now, ui.menu_tile); go(c, ui.menu_tile); return true; }
+        if (menu_destinations(ui.menu)) { c.usage.menu_go(c.now, ui.menu_tile); go(c, ui.menu_tile); return true; }
         {
             std::array<MenuItem, menu_here_max> items {};
             unsigned n = menu_here(c.project, ui, items);
@@ -169,13 +184,13 @@ bool menu_button(Context& c, SurfaceButton b) {
 void menu_wheel(Context& c, int delta) {
     auto& ui = c.ui;
     if (ui.menu == menu_learn_view) { ui.menu_row = uint8_t(std::clamp(int(ui.menu_row % lesson_count) + delta, 0, int(lesson_count) - 1)); return; }
-    if (ui.menu == menu_go_view) { ui.menu_tile = uint8_t(menu_tile_turn(ui, ui.menu_tile, delta)); return; }
+    if (menu_destinations(ui.menu)) { ui.menu_tile = uint8_t(menu_tile_turn(ui, ui.menu_tile, delta)); return; }
     unsigned n = here_count(c);
     if (n) ui.menu_row = uint8_t(std::clamp(int(ui.menu_row % n) + delta, 0, int(n) - 1));
 }
 
 void menu_pad(Context& c, unsigned pad) {
-    if (c.ui.menu == menu_go_view) { c.usage.menu_go(c.now, pad); go(c, pad % 16); } // HERE: the pads wait
+    if (menu_destinations(c.ui.menu)) { c.usage.menu_go(c.now, pad); go(c, pad % 16); } // HERE: the pads wait
 }
 
 } // namespace melodee

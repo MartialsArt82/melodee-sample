@@ -17,13 +17,14 @@
 // wheel moves, Push does the lit card). GO shows the sixteen places laid out as the pads (a pad opens its place;
 // the wheel and Push work too). B1 goes back. A short push of the encoder keeps the page's own job: it acts when
 // the encoder is let go, since a hold now means MENU. The rules here are pure, for the shell, the screen and the
-// tests; the jobs themselves are in shell/menu.cpp.
+// tests; the jobs themselves are in shell/menu.cpp. Plain Stop held 500 ms opens the same destination layout
+// as a latched quick map, with Voice MIDI on spare pad 10. Stop's transport action is immediate, not deferred.
 namespace melodee {
 
 class Context;
 
 constexpr uint32_t menu_hold_ms = 300;
-enum MenuView : uint8_t { menu_closed = 0, menu_here_view = 1, menu_go_view = 2, menu_learn_view = 3 }; // UiState::menu
+enum MenuView : uint8_t { menu_closed = 0, menu_here_view = 1, menu_go_view = 2, menu_learn_view = 3, menu_quick_view = 4 }; // UiState::menu
 
 // The encoder's push: a tap or a hold.
 struct EncoderHold {
@@ -32,8 +33,8 @@ struct EncoderHold {
 };
 inline void encoder_press(EncoderHold& e, uint32_t now) { e = EncoderHold {true, false, now}; }
 // Each pass while it is down: true once, when it has been held long enough (the MENU opens).
-inline bool encoder_tick(EncoderHold& e, uint32_t now) {
-    if (!e.down || e.fired || now - e.at < menu_hold_ms) return false;
+inline bool encoder_tick(EncoderHold& e, uint32_t now, uint32_t hold_ms = menu_hold_ms) {
+    if (!e.down || e.fired || now - e.at < hold_ms) return false;
     e.fired = true;
     return true;
 }
@@ -42,6 +43,21 @@ inline bool encoder_release(EncoderHold& e) {
     bool tap = e.down && !e.fired;
     e.down = false;
     return tap;
+}
+
+// Stop still acts on key-down. Only a plain, uninterrupted hold opens the quick menu.
+constexpr uint32_t stop_menu_hold_ms = 500;
+inline bool quick_menu_allowed(const UiState& ui) {
+    return !ui.menu && !ui.shift && !ui.seq_held && !ui.sample_held && !ui.pad_bank
+        && !ui.erase && !ui.loop_held && !ui.levels_held && !ui.lesson && !ui.exit_open
+        && !ui.loading && !ui.update.phase && !ui.name.open() && ui.ask == UiState::Ask::None
+        && !ui.levels_sheet && !ui.colour_sheet && !ui.sheet_open && !ui.loop_sheet
+        && !(ui.voice.active && ui.voice.phase) && !ui.print_sheet.printing && !ui.auto_sheet.sampling
+        && !ui.stems_sheet.running;
+}
+inline bool menu_destinations(uint8_t view) { return view == menu_go_view || view == menu_quick_view; }
+inline bool menu_place_shown(const UiState& ui, unsigned tile) {
+    return (ui.menu == menu_quick_view && tile % 16 == 9) || menu_tile_shown(ui, tile);
 }
 
 // GO: the sixteen places, pad 1 first. `group`: 0 sound, 1 sequence, 2 mix, 3 project.
@@ -58,6 +74,11 @@ inline const std::array<MenuPlace, 16>& menu_places() {
         {"SETTINGS", "SHIFT + PAD 8", 3, PageId::SettingsPage}, {"LEARN", "", 3, PageId::Count}, // LEARN: the lessons (shell/lesson.h); in one, LEAVE
     }};
     return places;
+}
+// The quick menu fills GO's spare pad 10 with microphone-to-Grid recording.
+inline const MenuPlace& menu_place(const UiState& ui, unsigned tile) {
+    static const MenuPlace voice {"VOICE MIDI", "MIC TO GRID", 0, PageId::VoiceMidi};
+    return ui.menu == menu_quick_view && tile % 16 == 9 ? voice : menu_places()[tile % 16];
 }
 // The tile the cursor starts on: the open page's place, else STAGE.
 inline unsigned menu_tile_of(PageId page) {
@@ -84,7 +105,7 @@ inline unsigned menu_tile_turn(const UiState& ui, unsigned tile, int delta) {
             unsigned step = menu_tile_turn(next, delta < 0 ? -1 : 1);
             if (step == next) { next = at; break; } // the end
             next = step;
-        } while (!menu_tile_shown(ui, next));
+        } while (!menu_place_shown(ui, next));
         if (next == at) break;
         at = next;
     }
@@ -95,7 +116,7 @@ inline unsigned menu_tile_turn(const UiState& ui, unsigned tile, int delta) {
 enum class MenuJob : uint8_t {
     None, SequenceCapture, SequenceName, SequenceFollowAll, SequenceLaunch, SequenceClear,
     PatternDouble, PatternHalf, PatternClear, TrackMove, TrackCopy, TrackClear, Looper, Freeze, ModAdd, Chords, ChordFile, Stems,
-    TrackName, TrackColour, SequenceColour, Flatten,
+    TrackName, TrackColour, SequenceColour, Flatten, VoiceMidi,
 };
 struct MenuItem {
     MenuJob job = MenuJob::None;
@@ -124,6 +145,8 @@ inline unsigned menu_here(const Project& project, const UiState& ui, std::array<
     const auto& track = project.tracks[ui.track % track_count];
     unsigned n = 0;
     auto add = [&](J job, const char* name, const char* key, bool danger = false) { if (n < menu_here_max) out[n++] = {job, name, key, danger}; };
+    if (track.engine == EngineKind::Plugin && (ui.page == PageId::Stage || ui.page == PageId::Roll || ui.page == PageId::Edit))
+        add(J::VoiceMidi, "VOICE MIDI", "MIC TO PATTERN");
     auto freeze = [&] { // a used track that is not an audio track: its PRINT sheet (Full's)
         if (freeze_shown(ui) && track.used() && !track.is_audio()) add(J::Freeze, "FREEZE", track.engine == EngineKind::Sampler ? "SAMPLE RECORD, B3" : "SAMPLE RECORD");
     };
@@ -180,6 +203,7 @@ inline unsigned menu_here(const Project& project, const UiState& ui, std::array<
 }
 
 // MIDI thread (shell/menu.cpp).
+void quick_menu_open(Context& c);                  // plain Stop held: destination map, latched until picked or B1
 void menu_open(Context& c);                        // the encoder held: HERE when the page lists something, else GO
 bool menu_button(Context& c, SurfaceButton b);     // a press while it is open; false: the button's own job (it closes first)
 void menu_wheel(Context& c, int delta);

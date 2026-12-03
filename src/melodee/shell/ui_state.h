@@ -36,6 +36,7 @@ enum class PageId : uint8_t { Stage, Keys, Sounds, Edit, Roll, Motion, Patterns,
                             AutoSample,                        // the AUTO SAMPLE sheet: Resample (Shift + Pad 11) on a plug-in track
                             Stems,                             // the STEMS sheet: Shift + B3 on a kit pad's TRIM (shell/stems_jobs.cpp)
                             Mixer,                             // the mixer (docs/MIXER_PLAN.md): Pad FX + Knob FX
+                            VoiceMidi,
                             Count };
 
 // Takeover (shell/takeover.h): a pot or the fader drives its value once it has
@@ -90,6 +91,11 @@ struct BrowseTrim {
 constexpr int32_t flatten_tail_max = 20;
 
 struct UiState {
+    struct VoiceMidiState {
+        std::array<int, 12> values {{3, 4, 0, 0, 0, 0, 0, -48, 60, 0, 100, 100}};
+        bool active = false;
+        int row = 0, phase = 0, progress = 0, note = -1, level = 0;
+    } voice;
     PageId page = PageId::Stage;
     // Back (Shift + Push): the pages opened before this one, oldest first.
     // Opening a page already in it goes back to it; turning through a
@@ -133,7 +139,7 @@ struct UiState {
     // key (B1 STAY when it opens), a question's (B1 CANCEL when asked), Project's tiles (B1 SAVE).
     uint8_t exit_pick = 0, ask_pick = 0, project_pick = 0;
     // The MENU (shell/menu.h), the encoder held: 0 closed, 1 HERE (the page's jobs as cards), 2 GO (the sixteen
-    // places as the pads sit); the tile the wheel is on (a pad's index) and the card.
+    // places as the pads sit), 3 LEARN, 4 Stop-hold quick map; the wheel's tile (a pad index) and card.
     uint8_t menu = 0, menu_tile = 0, menu_row = 0;
     // The undo list (shell/history_list.h), Shift + Minus held: open, and the row the cursor is on.
     bool history = false;

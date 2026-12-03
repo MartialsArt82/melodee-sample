@@ -263,6 +263,7 @@ void Context::record_tick(uint32_t at) {
         monitoring = audio.heard;
         if (ui.audio_rec_running) quiet = 1u << unsigned(audio_t);
     }
+    if (voice_recorder) { in.source = InputSource::Mic; monitoring = false; }
     for (unsigned t = 0; t < track_count; ++t)
         if (((quiet ^ audio_quiet_sent) >> t) & 1) host.send({Type::AudioQuiet, uint8_t(t), 0, 0, int16_t((quiet >> t) & 1)});
     audio_quiet_sent = quiet;

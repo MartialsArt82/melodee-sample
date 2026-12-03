@@ -30,7 +30,7 @@ bool project_folder_up(Context& c);
 void song_repeat(Context& c);
 // Loop: the brace on the clip's bars, or off. False when there was nothing to do.
 bool song_loop(Context& c);
-extern const PageSpec stage_page, keys_page, sounds_page, edit_page, roll_page, motion_page, patterns_page, song_page, input_config_page,
+extern const PageSpec voice_midi_page, stage_page, keys_page, sounds_page, edit_page, roll_page, motion_page, patterns_page, song_page, input_config_page,
     rack_page, bus_page, master_page,
     pads_page, samples_page, chop_page,
     record_page, project_page, tempo_page,

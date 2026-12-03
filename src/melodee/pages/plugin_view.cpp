@@ -17,6 +17,8 @@
 #include "melodee/shell/stage_map.h"
 #include "melodee/ui/knobs.h"
 #include "melodee/ui/widgets.h"
+#include "melodee/pages/voice_keyboard.h"
+#include "melodee/voice/instrument.h"
 #include <cmath>
 #include <filesystem>
 
@@ -481,6 +483,16 @@ void draw_plugin_page(Paint& p, const Snapshot& s, unsigned entry, const SoftKey
     if (auto* seen = controls_sink()) { // the preview's controls audit: the arcs are this page's pots
         seen->knobs_drawn = true;
         for (unsigned k = 0; k < 3; ++k) seen->knobs[k] = panel.params[k].used ? juce::String::fromUTF8(panel.params[k].name) : juce::String();
+    }
+    if (verbal_entry(s.project, entry)) {
+        auto h = header_of(s);
+        h.left.push_back(pill("VERBAL", colour_of(s)));
+        h.right.push_back(tag_of(s, s.ui.track));
+        frame(p, s, keys, h);
+        page_line(p, s, entry, 46);
+        arc_row(p, s, panel.row, 61, cards);
+        verbal_keyboard(p, s, 154, 19);
+        return;
     }
     if (plugin_screen_shown(s) && s.plugin_picture->entry == entry) {
         // Its own page under B1-B3, all of it, down to the screen's bottom (its rows are the app's: shell/app_profile.h).

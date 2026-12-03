@@ -32,6 +32,7 @@
 #include "melodee/shell/key_pick.h"
 #include "melodee/shell/meter_lights.h"
 #include "melodee/shell/new_track.h"
+#include "melodee/voice/instrument.h"
 #include "melodee/shell/sound_list.h"
 #include "melodee/shell/print_engine.h"
 #include "melodee/shell/stage_map.h"
@@ -890,7 +891,7 @@ void new_track_picture(Paint& p, const Snapshot& s) {
     std::vector<CarouselCard> cards;
     if (!s.ui.new_sources) {
         cards = {{Icon::Pads, "", "Drum", "PADS"}, {Icon::Keyboard, "", "Keygroup", "INSTRUMENT"}, {Icon::Plug, "", "Plugin", "VST CLAP LV2"},
-                 {Icon::Din, "", "MIDI", juce::String::fromUTF8("OUT \xc2\xb7 USB")}, {Icon::Wav, "", "Audio", "RECORDING"}};
+                 {Icon::Din, "", "MIDI", juce::String::fromUTF8("OUT \xc2\xb7 USB")}, {Icon::Wav, "", "Audio", "RECORDING"}, {Icon::Mic, "", "Voice2MIDI", "MIC TO GRID"}};
     } else {
         auto list = type_sources(NewType(s.ui.new_type % new_type_count));
         for (unsigned n = 0; n < list.count; ++n) switch (list.items[n]) {
@@ -1009,6 +1010,11 @@ ui::SoftKeys stage_keys(const Snapshot& s) {
         const unsigned shown = stage_shown(g, n, skip); // an instrument pad's B1: no LAYERS, three dots
         keys.dots[n] = uint8_t(shown > 1 ? shown : 0);
         keys.dot_at[n] = uint8_t(stage_shown_at(g, n, sub, skip));
+    }
+    if (verbal_track(s.project, t) && at.group == 0) {
+        keys.labels[0] = "SYNTH"; keys.labels[1] = "VOICE MIDI";
+        keys.dots[0] = uint8_t(s.ui.plugin_panel.pages);
+        keys.dot_at[0] = uint8_t(s.ui.plugin_panel.page); keys.dots[1] = 0;
     }
     return keys;
 }
@@ -1161,7 +1167,10 @@ void draw(Paint& p, const Snapshot& s) {
             if (stems && !stock_kit) keys.glyphs[2] = Icon::Layers;
         }
     if (s.ui.shift && page.kind == StageKind::Layers && t.engine == EngineKind::Sampler) keys = layers_keys(s);
-    if (s.ui.shift && !frozen && t.engine == EngineKind::Plugin && stage_plugin_page(page.kind)) keys = plugin_shift_keys(s);
+    if (s.ui.shift && !frozen && t.engine == EngineKind::Plugin && stage_plugin_page(page.kind)) {
+        keys = plugin_shift_keys(s);
+        if (verbal_track(s.project, t)) keys.labels[1] = "ARP";
+    }
     if (!t.used()) { // what it becomes: B1 BACK to the types, or CANCEL to the nearest track that is not empty
         bool any = s.ui.new_sources;
         for (const auto& other : s.project.tracks) any |= other.used();
@@ -1244,13 +1253,24 @@ void soft(Context& c, int key) {
         const auto& t = c.track();
         const bool open = t.plugin < max_plugins && c.ui.plugin_panel.entry == t.plugin;
         if (key == 0) c.open_plugin_picker(UiState::PluginTarget::Instrument); // Shift + B1 PLUG-INS: another from the card
-        if (key == 1 && open && c.ui.plugin_panel.programs > 0) c.open_plugin_presets(t.plugin); // Shift + B2 PRESETS
+        if (key == 1 && verbal_track(c.project, t)) stage_go(c.ui, 1, 0);
+        else if (key == 1 && open && c.ui.plugin_panel.programs > 0) c.open_plugin_presets(t.plugin); // Shift + B2 PRESETS
         if (key == 2) c.toggle_plugin_transport(t.plugin); // Shift + B3 TRANSPORT
         return;
     }
     if (!c.track().used()) { // B1 BACK: the types; CANCEL: the nearest track that is not empty, on the page this one was picked on
         if (key == 0) { if (c.ui.new_sources) new_track_types(c); else cancel_new_track(c); }
         return;
+    }
+    if (verbal_track(c.project, c.track()) && stage_at(c.ui, c.track(), stage_skip(c.project, c.ui, c.track())).group == 0) {
+        if (key == 1) { c.voice_open(); return; }
+        if (key == 0) {
+            stage_go(c.ui, EngineKind::Plugin, StageKind::PluginEdit);
+            auto& panel = c.ui.plugin_panel;
+            if (panel.entry == c.track().plugin && panel.status == PluginStatus::Ready)
+                c.ui.plugin_row[c.track().plugin] = panel.page+1 >= panel.pages ? 0 : panel.next_page;
+            return;
+        }
     }
     if (stage_opens_edit(c.track(), unsigned(key))) { c.open(PageId::Edit); return; } // a MIDI track's B3 EDIT
     if (c.ui.chop_held && key == 0 && c.track().engine == EngineKind::Sampler) { // the stock app's Chop mode: B1 Chop, Mix, Amp Env

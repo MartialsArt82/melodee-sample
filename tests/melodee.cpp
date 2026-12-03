@@ -1620,7 +1620,7 @@ void button_remap() {
         basic.reset_factory(); CHECK(!basic.full_features);                 // Reset Factory Settings keeps it
         { Settings rowless = basic; rowless.read(""); CHECK(rowless.full_features); } // no row read: Full, whatever came before
         UiState f; f.track = 0; f.page = PageId::Stage;
-        CHECK(full_features(f) && menu_tile_shown(f, 7) && !menu_tile_shown(f, 9) && looper_shown(f) && follow_shown(f) && new_pick_count(f) == 5);
+        CHECK(full_features(f) && menu_tile_shown(f, 7) && !menu_tile_shown(f, 9) && looper_shown(f) && follow_shown(f) && new_pick_count(f) == 6);
         // An app built from Melodee's code (shell/app_profile.h): Basic whatever Settings says, and pages it leaves shut.
         CHECK(!page_hidden(PageId::Roll));
         app_profile().basic_only = true;
@@ -1781,7 +1781,7 @@ void button_remap() {
         f.page = PageId::Looper; CHECK(!loop_grid_held(f)); f.loop_held = false; f.page = PageId::Stage;
         f.settings.full_features = false;
         // A new track: every type, MIDI and Audio too.
-        CHECK(new_pick_count(f) == 5 && NewType(4) == NewType::Audio);
+        CHECK(new_pick_count(f) == 6 && NewType(4) == NewType::Audio);
         { UiState pick = f; pick.new_pick = 3; new_pick_turn(pick, 1, 1000); CHECK(pick.new_pick == 4); } // on to Audio, the end
         // Stage: a kit pad has the stock app's seven pages; SENDS goes on any track.
         Track kit; kit.engine = EngineKind::Sampler;
@@ -1881,7 +1881,7 @@ void button_remap() {
         Settings done; done.lessons_done = 5;
         Settings read_back; read_back.read(done.text()); CHECK(read_back.lessons_done == 5);
         done.reset_factory(); CHECK(done.lessons_done == 5);
-        UiState full; CHECK(full_features(full)); full.lesson = 1; CHECK(!full_features(full) && new_pick_count(full) == 5);
+        UiState full; CHECK(full_features(full)); full.lesson = 1; CHECK(!full_features(full) && new_pick_count(full) == 6);
         // GO's pad 16 is LEARN.
         CHECK(std::string(menu_places()[15].name) == "LEARN" && menu_tile_shown(full, 15));
     }
@@ -1955,11 +1955,11 @@ void button_remap() {
         auto cards = base_bindings(*project, b, pat);
         CHECK(cards[0].kind == Binding::Kind::BuildRoot && cards[0].value == 2 && cards[1].kind == Binding::Kind::BuildChord && cards[1].value == 4 && cards[2].kind == Binding::Kind::BuildInvert && cards[2].value == 1);
         b.levels_sheet = levels_sheet_files; CHECK(!base_bindings(*project, b, pat)[0].bound());
-        // The MENU's HERE on Stage: CHORDS and CHORD FILE first.
+        // Voice recording is first on instrument tracks, then the existing chord tools.
         std::array<MenuItem, menu_here_max> items {};
         UiState m; m.track = 0; m.page = PageId::Stage;
         unsigned count = menu_here(*with, m, items);
-        CHECK(count >= 4 && items[0].job == MenuJob::Chords && items[1].job == MenuJob::ChordFile);
+        CHECK(count >= 4 && items[0].job == MenuJob::VoiceMidi && items[1].job == MenuJob::Chords && items[2].job == MenuJob::ChordFile);
         m.page = PageId::Mixer; menu_here(*with, m, items); CHECK(items[0].job == MenuJob::TrackMove);
     }
     // The MENU (shell/menu.h): the encoder held opens it, a tap stays the page's Push; GO's tiles and HERE's cards.
@@ -1970,6 +1970,25 @@ void button_remap() {
         encoder_press(e, 2000);
         CHECK(encoder_tick(e, 2000 + menu_hold_ms) && !encoder_tick(e, 9000)); // held: the MENU, once
         CHECK(!encoder_release(e) && !encoder_release(e)); // its release is no tap
+        encoder_press(e, UINT32_MAX - 100);
+        CHECK(!encoder_tick(e, 398, stop_menu_hold_ms));
+        CHECK(encoder_tick(e, 399, stop_menu_hold_ms)); // 500 ms, including clock rollover
+        CHECK(!encoder_tick(e, 999, stop_menu_hold_ms));
+        encoder_release(e);
+        UiState quick;
+        CHECK(quick_menu_allowed(quick));
+        quick.shift = true; CHECK(!quick_menu_allowed(quick)); quick.shift = false;
+        quick.seq_held = true; CHECK(!quick_menu_allowed(quick)); quick.seq_held = false;
+        quick.voice.active = true; CHECK(quick_menu_allowed(quick));
+        quick.voice.phase = 1; CHECK(!quick_menu_allowed(quick)); quick.voice = {};
+        quick.ask = UiState::Ask::ClearTrack; CHECK(!quick_menu_allowed(quick)); quick.ask = UiState::Ask::None;
+        quick.loading = true; CHECK(!quick_menu_allowed(quick)); quick.loading = false;
+        quick.menu = menu_quick_view;
+        CHECK(!quick_menu_allowed(quick) && menu_destinations(quick.menu));
+        CHECK(menu_place_shown(quick, 9) && std::string(menu_place(quick, 9).name) == "VOICE MIDI");
+        CHECK(menu_tile_turn(quick, 8, 1) == 9 && menu_tile_turn(quick, 9, 1) == 10);
+        quick.menu = menu_go_view;
+        CHECK(!menu_place_shown(quick, 9) && menu_tile_turn(quick, 8, 1) == 10);
         CHECK(menu_tile_of(PageId::Mixer) == 8 && menu_tile_of(PageId::Scenes) == 4 && menu_tile_of(PageId::Master) == 10 && menu_tile_of(PageId::Edit) == 0);
         CHECK(menu_tile_of(PageId::Patterns) == 4 && menu_places()[4].page == PageId::Scenes && std::string(menu_places()[4].name) == "SEQUENCE"); // Seq's home
         CHECK(menu_tile_turn(12, 1) == 13 && menu_tile_turn(15, 1) == 8 && menu_tile_turn(8, -1) == 15); // across a row, then the row below
@@ -6709,9 +6728,9 @@ void stage() {
     // Its carousel as on the MPC: the types (Drum, Keygroup, Plugin, MIDI, Audio), then the opened type's sources.
     {
         UiState u;
-        CHECK(new_pick_count(u) == 5 && new_pick_choice(u) == NewChoice::Count); // the types: nothing made yet
+        CHECK(new_pick_count(u) == 6 && new_pick_choice(u) == NewChoice::Count); // the types: nothing made yet
         new_pick_turn(u, 9, 1);
-        CHECK(u.new_pick == 4);                // the wheel stops at the last type (Audio)
+        CHECK(u.new_pick == 5);                // Voice2MIDI follows Audio
         new_pick_turn(u, -9, 2);
         CHECK(u.new_pick == 0);                // and at the first (Drum)
         u.new_sources = true; u.new_type = uint8_t(NewType::Drum); u.new_pick = 0;
@@ -6723,6 +6742,7 @@ void stage() {
         CHECK(type_sources(NewType::Keygroup).count == 1 && type_sources(NewType::Keygroup).items[0] == NewChoice::Keygroup);
         CHECK(type_sources(NewType::Plugin).count == 1 && type_sources(NewType::Plugin).items[0] == NewChoice::Plugin);
         CHECK(type_sources(NewType::Audio).count == 1 && type_sources(NewType::Audio).items[0] == NewChoice::Audio);
+        CHECK(type_sources(NewType::Voice2Midi).items[0] == NewChoice::Voice2Midi);
     }
     stage_go(ui, 0, 0);
     ui.last_pot = 2; // the pot touched last picks the door Push makes, on an empty track too

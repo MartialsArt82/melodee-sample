@@ -834,11 +834,11 @@ Look sheet_look(const PadScene& s, unsigned pad) {
     const auto& ui = s.ui;
     if (ui.exit_open) return {};
     if (ui.menu && ui.ask == A::None) { // the MENU (shell/menu.h): GO's places in their four groups, the lit tile full; HERE dark
-        if (ui.menu != menu_go_view) return {};
+        if (!menu_destinations(ui.menu)) return {};
         if (ui.lesson) return pad == 15 ? (blink(s.now, flash_ms) ? white(full) : white(faint)) : Look {}; // a lesson: LEAVE only
         static const unsigned group_track[4] {0, 2, 4, 1}; // sound, sequence, mix, project: as the screen colours them
-        if (!menu_tile_shown(ui, pad)) return {}; // a place Basic leaves out
-        return colour_slot(group_track[menu_places()[pad % 16].group % 4], pad == ui.menu_tile % 16u ? full : mid);
+        if (!menu_place_shown(ui, pad)) return {}; // a place Basic leaves out
+        return colour_slot(group_track[menu_place(ui, pad).group % 4], pad == ui.menu_tile % 16u ? full : mid);
     }
     bool about = false; // the pad the question is about
     switch (ui.ask) {

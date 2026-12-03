@@ -72,7 +72,7 @@ void draw_menu(Paint& p, const Snapshot& s) {
         card_sheet(p, m);
         return;
     }
-    SoftKeys keys {{"BACK", n && !ui.lesson ? "HERE" : "", "GO"}, here ? 1 : 2, colour::text, {KeyIcon::Back, KeyIcon::None, KeyIcon::None}};
+    SoftKeys keys {{"BACK", n && !ui.lesson ? "HERE" : "", ui.menu == menu_quick_view ? "OPEN" : "GO"}, here ? 1 : 2, colour::text, {KeyIcon::Back, KeyIcon::None, KeyIcon::None}};
     soft_keys(p, keys);
     if (here) {
         CardSheet m;
@@ -86,12 +86,13 @@ void draw_menu(Paint& p, const Snapshot& s) {
     p.fill(0, zone::header_y, zone::width, zone::height - zone::header_y, colour::bg);
     Header h = header_of(s); // the transport and the tempo as on every page; the MENU's own chips in place of the page's
     h.left.clear(); h.right.clear(); h.lead = 0;
-    h.left.push_back(chip("MENU", colour::text)); // GO is lit on B3
+    h.left.push_back(chip(ui.menu == menu_quick_view ? "STOP MENU" : "MENU", colour::text)); // GO is lit on B3
     // What the tracks take of each audio block, all together, and the selected track's share (snow: frozen), as the
     // Tracks page showed them (docs/MIXER_PLAN.md step 6, decision 5).
     const float all = s.machine.render_load;
-    h.left.push_back(pill(Icon::Chip, "CPU " + juce::String(int(std::lround(all * 100))) + " %", load_colour(all)));
-    if (s.track().used()) {
+    if (ui.menu != menu_quick_view)
+        h.left.push_back(pill(Icon::Chip, "CPU " + juce::String(int(std::lround(all * 100))) + " %", load_colour(all)));
+    if (s.track().used() && ui.menu != menu_quick_view) {
         const auto& f = s.freeze[s.ui.track % track_count];
         const float load = s.machine.track_load[s.ui.track % track_count];
         h.right.push_back(pill(f.state == FreezeState::Deep ? Icon::DeepSnow : f.frozen() ? Icon::Snow : Icon::Chip,
@@ -102,26 +103,27 @@ void draw_menu(Paint& p, const Snapshot& s) {
     h.right.push_back(label(s.project.name));
     header(p, h);
     constexpr float gap = 4, tw = (zone::width - 2 * zone::pad - 3 * gap) / 4, th = 36, top = zone::picture_y + 2;
-    const auto& places = menu_places();
     unsigned lit = ui.menu_tile % 16;
     for (unsigned pad = 0; pad < 16; ++pad) { // pads 13-16 along the top, 1-4 along the bottom
         float x = zone::pad + float(pad % 4) * (tw + gap), y = top + float(3 - pad / 4) * (th + gap);
-        auto c = group_colour(places[pad].group);
+        const auto& place = menu_place(ui, pad);
+        auto c = group_colour(place.group);
         bool on = pad == lit;
-        if (!menu_tile_shown(ui, pad) || (ui.lesson && pad != 15)) { p.fill(x, y, tw, th, colour::quiet, 4); continue; } // Basic leaves it out, or a lesson runs: its pad stays empty
+        if (!menu_place_shown(ui, pad) || (ui.lesson && pad != 15)) { p.fill(x, y, tw, th, colour::quiet, 4); continue; } // Basic leaves it out, or a lesson runs: its pad stays empty
         p.fill(x, y, tw, th, on ? colour::raised : colour::panel, 4);
         if (on) p.ring(x, y, tw, th, c, 4, 1.2f);
-        icon(p, place_icon(pad), x + 5, y + 5, 12, c, 1.4f);
+        icon(p, ui.menu == menu_quick_view && pad == 9 ? Icon::Note : place_icon(pad), x + 5, y + 5, 12, c, 1.4f);
         p.text(juce::String(pad + 1), x + tw - 24, y + 3, 19, 13, plain(colour::dim, type::small, Weight::Medium), juce::Justification::centredRight);
-        juce::String name(ui.lesson && pad == 15 ? "LEAVE" : places[pad].name); // a lesson: its way out
+        juce::String name(ui.lesson && pad == 15 ? "LEAVE" : place.name); // a lesson: its way out
         p.text(name, x + 5, y + 20, tw - 8, 13, p.fit(name, caps_text(on ? colour::text : colour::sec), tw - 8, type::floor));
     }
     // The foot line: the lit place and how it opens without the MENU.
     float fy = top + 4 * (th + gap) + 2, fw = zone::width - 2 * zone::pad;
     p.fill(zone::pad, fy, fw, 20, colour::panel, 4);
-    juce::String name(ui.lesson && lit == 15 ? "LEAVE THE LESSON" : places[lit].name);
+    juce::String name(ui.lesson && lit == 15 ? "LEAVE THE LESSON" : menu_place(ui, lit).name);
     float nw = p.text(name, zone::pad + 6, fy + 3, fw - 12, 14, caps_text(colour::text));
-    juce::String key = places[lit].key[0] ? juce::String::fromUTF8("\xc2\xb7 ") + places[lit].key : juce::String();
+    juce::String key = menu_place(ui, lit).key[0] ? juce::String::fromUTF8("\xc2\xb7 ") + menu_place(ui, lit).key : juce::String();
+    if (ui.menu == menu_quick_view) key = "PAD / PUSH";
     if (lit == 15 && !ui.lesson) key = juce::String::fromUTF8("\xc2\xb7 ") + juce::String(lesson_count) + " LESSONS";
     p.text(key, zone::pad + 6 + nw + 5, fy + 3, fw - 17 - nw, 14, p.fit(key, caps_text(colour::mid), fw - 17 - nw, type::floor));
 }
